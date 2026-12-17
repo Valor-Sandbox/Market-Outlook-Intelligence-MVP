@@ -73,3 +73,18 @@ Essa integração deverá:
 - preservar autoria, data, horizonte e evidências;
 - distinguir visão do comitê de dados de mercado;
 - não transformar automaticamente inteligência externa em ordem de investimento.
+
+
+
+## Atualização de escopo — padronização, histórico e apresentação
+
+As fases de Historical Intelligence, Monthly Committee Pack, Additional Sources e Advanced Cross-Source Intelligence deverão incorporar as seguintes capacidades:
+
+- Preservar a terminologia original de cada instituição e manter classificação normalizada paralela para direção (cinco níveis), convicção (três níveis) e horizonte (curto, médio e longo).
+- Registrar método e justificativa de normalização, mantendo valores não informados quando não houver evidência suficiente.
+- Construir histórico individual por instituição e comparação cross-institutional.
+- Registrar eventos de mudança com evidências da versão anterior e da atual.
+- Produzir três níveis de entregáveis: Source Reports, Comparative Intelligence e Consolidated Market Outlook.
+- Desenvolver o relatório consolidado com apresentação visual amigável, dashboards, matrizes comparativas, gráficos e linha do tempo, preservando atribuição e rastreabilidade.
+
+O GAAC permanece como fonte inicial do MVP e relatório-base. A arquitetura e o modelo de relatórios devem ser multifuente desde o desenho, mas a inclusão operacional de novas instituições seguirá o roadmap e dependerá de seleção e validação próprias.
