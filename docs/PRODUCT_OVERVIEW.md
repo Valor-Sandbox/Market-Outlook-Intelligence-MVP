@@ -148,3 +148,31 @@ Nesse fluxo futuro:
 4. esse direcionamento pode servir como restrição ou referência para análises de carteiras individuais.
 
 Essa integração futura não altera o escopo do MVP descrito aqui.
+
+
+
+## 12. Padronização de views e inteligência histórica
+
+A plataforma deverá manter duas dimensões históricas complementares:
+
+1. **Institutional History:** evolução das visões de cada instituição ao longo do tempo, incluindo mudanças de direção, convicção, horizonte, premissas e justificativas.
+2. **Cross-Institutional Comparison:** comparação entre instituições em temas equivalentes, identificando convergências, divergências e mudanças recentes.
+
+Cada view deverá preservar a terminologia e a classificação originais da fonte e, em paralelo, receber uma classificação normalizada para comparação:
+
+- **Direção:** muito negativa, negativa, neutra, positiva ou muito positiva.
+- **Convicção:** baixa, moderada ou alta.
+- **Horizonte:** curto, médio ou longo prazo.
+
+A classificação normalizada não substitui nem altera a declaração original. Quando a fonte não explicitar uma dimensão e não houver base suficiente para normalização, o campo deverá permanecer como não informado. Inferências permitidas deverão ser identificadas como tais, com justificativa e confiança da extração separada da convicção atribuída à view.
+
+## 13. Modelo de relatórios e apresentação consolidada
+
+O GAAC é a primeira fonte e um relatório-base, não o relatório final do produto. A arquitetura deverá suportar novas fontes sem alterar a estrutura central.
+
+Os entregáveis serão organizados em três níveis:
+- **Source Reports:** análises individuais por reunião, publicação ou instituição, mantendo atribuição e evidências.
+- **Comparative Intelligence:** comparação histórica dentro de cada instituição e entre instituições.
+- **Consolidated Market Outlook:** relatório integrado, visualmente amigável e executivo, com dashboards, matrizes, gráficos, linha do tempo, convergências, divergências e riscos.
+
+O relatório consolidado deverá identificar claramente quais instituições sustentam cada opinião. A síntese da IA não deverá ser apresentada como recomendação própria nem como consenso quando não houver evidência suficiente. O formato visual deverá priorizar leitura rápida e navegação, preservando links para análises de origem e evidências.
