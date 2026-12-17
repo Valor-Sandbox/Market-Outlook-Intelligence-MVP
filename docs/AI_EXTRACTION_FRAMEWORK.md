@@ -176,3 +176,56 @@ O analista deve poder:
 - registrar comentários.
 
 A versão gerada por IA e a versão revisada devem permanecer disponíveis para auditoria.
+
+
+
+## 11. Taxonomia normalizada para comparação
+
+A extração deverá preservar integralmente a expressão original da fonte e, em campos separados, atribuir uma categoria normalizada quando houver evidência suficiente.
+
+### Direção
+- very_negative
+- negative
+- neutral
+- positive
+- very_positive
+
+### Convicção
+- low
+- moderate
+- high
+
+### Horizonte
+- short_term
+- medium_term
+- long_term
+
+Para cada classificação normalizada, registrar:
+- valor original e trecho que o sustenta;
+- valor normalizado;
+- status: explícito, normalizado, inferido ou não disponível;
+- justificativa/método de normalização;
+- confiança da extração, em campo separado.
+
+Não inferir convicção a partir de linguagem enfática isolada. Se a instituição não declarar convicção, manter o campo como não informado, salvo quando houver critério de normalização documentado e claramente sustentado. A confiança do modelo não é medida da convicção da instituição.
+
+## 12. Comparação histórica e eventos de mudança
+
+Executar duas análises complementares:
+
+1. **Dentro da instituição:** comparar cada nova publicação com a publicação anterior relevante da mesma instituição, acompanhando direção, convicção, horizonte, premissas e justificativas.
+2. **Entre instituições:** comparar views equivalentes de fontes diferentes, respeitando data, horizonte, região, definição e contexto.
+
+Cada mudança identificada deverá apontar para a evidência da versão anterior e da versão atual. Distinguir mudança explícita, mudança normalizada e possível mudança inferida. Ausência de comentário não representa manutenção, neutralidade ou reversão.
+
+As saídas comparativas deverão apresentar atribuição institucional, data, horizonte, expressão original, classificação normalizada e ressalvas de comparabilidade. Não criar consenso agregado por simples média ou votação de views.
+
+## 13. Saídas para relatórios consolidados
+
+A IA deverá fornecer dados estruturados que permitam produzir:
+- relatório individual por fonte;
+- painel histórico por instituição;
+- matriz comparativa entre instituições;
+- relatório consolidado mensal, visualmente amigável.
+
+Toda síntese integrada deve manter a atribuição das opiniões e links para as evidências. A síntese do sistema deve ser identificada como síntese analítica, nunca como recomendação da instituição ou recomendação própria da IA.
