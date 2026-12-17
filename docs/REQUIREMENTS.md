@@ -104,3 +104,27 @@ Toda nova ingestão, transcrição ou análise deve ser versionada. Uma análise
 - Inclusão de posições ou dados pessoais de clientes.
 - Cobertura irrestrita de notícias ou da internet.
 - Classificação automática como consenso sem evidência textual suficiente.
+
+
+
+## 5. Requisitos adicionais — padronização e inteligência histórica
+
+### FR-15 — Classificação normalizada de views
+Cada view deverá preservar a expressão/classificação original da fonte e oferecer, em campos separados, uma classificação normalizada:
+- Direção: very_negative, negative, neutral, positive, very_positive.
+- Convicção: low, moderate, high.
+- Horizonte: short_term, medium_term, long_term.
+
+A normalização deverá registrar método, justificativa e status (explícita, normalizada ou inferida). Valores não sustentados pela fonte devem permanecer como não informados. A confiança da extração não deve ser confundida com convicção da instituição.
+
+### FR-16 — Histórico institucional
+O sistema deverá permitir consultar a evolução das views de uma mesma instituição ao longo do tempo, por tema, classe de ativo, região, direção, convicção e horizonte, com evidências e datas.
+
+### FR-17 — Comparação cross-institutional
+O sistema deverá comparar views equivalentes de instituições distintas, exibindo atribuição, data, horizonte, terminologia original, classificação normalizada e ressalvas de comparabilidade.
+
+### FR-18 — Registro de eventos de mudança
+O sistema deverá registrar mudanças detectadas entre versões de uma view, incluindo dimensão alterada (direção, convicção, horizonte, premissa ou justificativa), estado anterior, estado atual, data e evidências de ambas as versões. Ausência de menção não deverá ser interpretada como manutenção ou mudança de posição.
+
+### FR-19 — Relatórios em três níveis
+A plataforma deverá suportar Source Reports, Comparative Intelligence e Consolidated Market Outlook. O consolidado deverá ser visualmente amigável, identificar a instituição responsável por cada opinião e permitir rastrear as conclusões até as análises e evidências originais. A síntese da IA não poderá ser apresentada como recomendação própria ou consenso sem suporte.
