@@ -20,6 +20,7 @@ O MVP prioriza o **GAAC (Global Asset Allocation Committee) da XP**. A arquitetu
 - [Modelo de dados conceitual](docs/DATA_MODEL.md)
 - [Framework de extração por IA](docs/AI_EXTRACTION_FRAMEWORK.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Especificação funcional e técnica consolidada](docs/PRODUCT_AND_TECHNICAL_SPECIFICATION.md)
 
 ## Princípios
 
