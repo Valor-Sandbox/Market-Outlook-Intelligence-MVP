@@ -13,15 +13,17 @@ This is the implementation sequence. Prioritize a complete vertical slice over b
 ## Phase 0 — Repository and technical foundation
 
 Tasks:
-- [ ] Inspect current repository and produce implementation assessment.
-- [ ] Decide monorepo layout and record decision.
-- [ ] Set up Python project, FastAPI, SQLAlchemy, Alembic and pytest.
-- [ ] Set up PostgreSQL and Redis via Docker Compose.
-- [ ] Add environment configuration and .env.example.
-- [ ] Add lint/format/type-check tooling.
-- [ ] Add CI for backend tests, lint and migration checks.
-- [ ] Establish structured logging and request IDs.
-- [ ] Reconcile SQL draft with ORM models and JSON Schema; create one canonical migration chain.
+- [x] Inspect current repository and produce implementation assessment.
+- [x] Decide monorepo layout and record decision.
+- [x] Set up Python project, FastAPI, SQLAlchemy, Alembic and pytest.
+- [x] Set up PostgreSQL and Redis via Docker Compose.
+- [x] Add environment configuration and .env.example.
+- [x] Add lint/format/type-check tooling.
+- [x] Add CI for backend tests, lint and migration checks.
+- [x] Establish structured logging and request IDs.
+- [x] Reconcile SQL draft with ORM models and JSON Schema; create one canonical migration chain.
+
+Status: implemented and verified locally on 2026-12-18 (see docs/PHASE0_ASSESSMENT.md); CI first run on the PR.
 
 Acceptance:
 - Clean checkout can be started following README.
