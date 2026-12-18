@@ -12,6 +12,17 @@ O sistema é uma ferramenta de apoio à decisão. Não substitui o comitê, não
 
 O MVP prioriza o **GAAC (Global Asset Allocation Committee) da XP**. A arquitetura deve permitir adicionar outras fontes posteriormente, sem redesenho estrutural.
 
+## Handover para Claude Code
+
+O arquivo [CLAUDE.md](CLAUDE.md) contém as instruções obrigatórias do agente de implementação. Para iniciar a execução, siga o [handover completo](docs/CLAUDE_CODE_HANDOVER.md).
+
+Documentos principais:
+- [Product Blueprint](docs/PRODUCT_BLUEPRINT.md) — produto, módulos, usuários e regras de negócio.
+- [Plano técnico](docs/TECHNICAL_IMPLEMENTATION_PLAN.md) — arquitetura, stack, dados, APIs, IA e segurança.
+- [Backlog e critérios de aceite](docs/DELIVERY_BACKLOG.md) — fases e sequência de desenvolvimento.
+- [UX e Design System](docs/UX_AND_DESIGN_SYSTEM.md) — experiência, telas e identidade visual.
+- [Status de implementação](docs/IMPLEMENTATION_STATUS.md) — o que foi efetivamente implementado e o que ainda não foi verificado.
+
 ## Documentação
 
 - [Visão e descrição do produto](docs/PRODUCT_OVERVIEW.md)
