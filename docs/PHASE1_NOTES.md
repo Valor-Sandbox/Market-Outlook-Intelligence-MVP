@@ -42,19 +42,40 @@ Tests: `test_canonical_url_is_derived_from_video_id_only`,
   metadata only. They are kept so that classifications can be audited and triaged, and nothing further
   is processed for them.
 
-## GAAC classifier `gaac-rules-1.0`
+## GAAC classifier `gaac-rules-1.1`
 These rules implement GAAC_PIPELINE §3. Text is compared case- and accent-insensitively.
 - **Strong** (title or description): `GAAC` (as a whole word), "Global Asset Allocation Committee",
-  "Comitê de Alocação Global". Any strong signal makes the item **relevant**.
+  "Comitê de Alocação Global".
+  - A strong signal in the **title** makes the item **relevant**.
+  - A strong signal only in the **description** makes it **relevant** only if the title also carries a
+    GAAC-related signal (any strong or complementary signal below). Otherwise it is **uncertain** and
+    goes to triage, because the description of unrelated content can just cite the committee
+    (for example "na semana passada o Comitê de Alocação Global também comentou…" or a playlist link).
 - **Complementary** categories:
   - committee wording, excluding Copom ("Comitê de Política Monetária") and FOMC;
   - global-allocation context ("alocação global", "global allocation", …);
   - a meeting/edition reference, or a configured committee participant
     (`scope_config.committee_members`, empty by default; names are never hard-coded).
 - **Relevant** also when all three complementary categories are present.
-- **Uncertain** (goes to triage): two complementary categories, or the global-allocation context alone.
+- **Uncertain** (goes to triage): a description-only strong signal as above, two complementary
+  categories, or the global-allocation context alone.
 - **Irrelevant**: no signal, or only generic committee/meeting wording. Generic XP macro or investment
   videos are never relevant on their own.
+
+### Change log
+- `gaac-rules-1.0`: initial rules (any strong signal, title or description → relevant).
+- `gaac-rules-1.1` (Phase 1 review, 2026-12-18): incidental mentions. A description-only strong signal
+  without any GAAC-related title signal is now `uncertain` instead of `relevant`. Regression tests:
+  `test_description_only_strong_mention_goes_to_triage` and
+  `test_title_strong_signal_is_relevant_even_with_unrelated_description`.
+  - This is stricter than the literal text of GAAC_PIPELINE §3.1 ("título ou descrição"); it only moves
+    items from automatic capture to human triage, never the other way. **Pending product-owner
+    acknowledgement**; reverting is a one-rule change plus a version bump.
+  - Known residual risk: a *title* that merely cites the committee (for example a Morning Call titled
+    "o que disse o Comitê de Alocação Global") is still `relevant`. Such an item would be captured,
+    but nothing reaches official intelligence without human review (Phase 4).
+  - The real December 2026 GAAC video (`cl-REGQonsU`) has the strong signal in its title, so it stays
+    `relevant` under 1.1. Items already classified are not re-classified (see Ingestion).
 
 Any rule change must bump `CLASSIFIER_VERSION`.
 
@@ -70,6 +91,21 @@ a **minimal bearer-token mechanism**, used until the Phase 4 identity decision (
   `audit_events`.
 - Not included: login UI, passwords, SSO, rate limiting, token rotation policy.
 
+### Operational security of tokens (mandatory while this mechanism is in use)
+- Tokens are **high-privilege credentials**: an administrator token can change sources and start
+  syncs. Use them only locally or on an internal network, for development and evaluation.
+- Never put a token in logs, URLs/query strings, tickets, chat, commits, screenshots or browser/client
+  storage (localStorage, cookies, front-end code). Send it only in the `Authorization: Bearer` header.
+  The application never logs the header and the log sanitiser masks `moi_…` tokens and bearer values
+  as a safety net, but that is not a reason to paste them anywhere.
+- The operator who issues a token stores it in a password manager or secret store and revokes it
+  (`revoke-token`) as soon as it is no longer needed or may have leaked. Tokens support an expiry
+  (`api_tokens.expires_at`, enforced by the backend), but the CLI does not set one yet, so revocation
+  is the operator's responsibility.
+- There is **no rate limiting, no lockout and no brute-force protection**. The API is **not ready for
+  public exposure**: do not deploy it publicly or open its port beyond loopback/internal networks
+  (compose binds to `127.0.0.1` only). No deployment is part of this phase.
+
 The reviewer asked for no insecure temporary authentication. This mechanism has no default
 credentials, no shared secret and no plaintext storage, and it is never used in CI with real secrets.
 **Decision:** on 2026-12-18 the product owner approved keeping this mechanism until Phase 4. All authorisation
@@ -77,7 +113,15 @@ checks are written against roles (`require_roles`) and do not depend on how a us
 replacing the mechanism later does not change them.
 
 ## Known limitations
-- The feed lists only the ~15 latest uploads (see the investigation doc). There is no backfill.
+- **Feed window.** The public feed lists only the ~15 latest uploads. For the XP channel that was about
+  10 days on 2026-12-18 (investigation doc). Consequences:
+  - the daily scheduled sync (Celery beat, `SCHEDULED_SYNC_HOUR_UTC`) must keep running; a gap longer
+    than the window can make a monthly GAAC video fall out of the feed and never be discovered;
+  - there is **no automatic backfill** of older videos;
+  - manual registration of a video by URL is only a **future proposal** (investigation doc) and is
+    **not implemented**; it needs product-owner approval first.
+- Evidence scope: the fictional fixture runs prove the pipeline logic, not a real sync. No sync of the
+  real channel has been executed end to end (see next item).
 - The cloud dev environment cannot reach youtube.com, so a live sync was **not** executed end-to-end
   from here. In the Docker stack, a sync of the real channel is recorded as `failed` /
   `transient_connector_error` and retried, as designed. The full pipeline was verified end-to-end with

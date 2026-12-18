@@ -156,7 +156,7 @@ def test_sync_discovers_classifies_and_logs_counts(
             log["items_failed"]) == (4, 3, 0, 1, 0)  # fmt: skip
     assert log["metadata"]["new_by_relevance"] == {"relevant": 1, "irrelevant": 1, "uncertain": 1}
     assert log["metadata"]["issues"] == [
-        {"video_id": "bad", "outcome": "skipped", "note": "invalid or missing video id"}
+        {"video_id": "bad", "outcome": "skipped", "note": "invalid video id"}
     ]
 
     items = {i.external_id: i for i in db_session.scalars(select(ContentItem)).all()}
@@ -165,7 +165,7 @@ def test_sync_discovers_classifies_and_logs_counts(
     assert (gaac.relevance_status, gaac.ingestion_status, gaac.content_type) == (
         "relevant", "captured", "committee_transcript",
     )  # fmt: skip
-    assert gaac.classifier_version == "gaac-rules-1.0"
+    assert gaac.classifier_version == "gaac-rules-1.1"
     assert "Strong GAAC signal" in (gaac.relevance_reason or "")
     assert gaac.relevance_signals and gaac.original_metadata["video_id"] == "fictGAAC001"
     # Generic XP macro content is not treated as GAAC and is not captured for processing.
@@ -176,6 +176,55 @@ def test_sync_discovers_classifies_and_logs_counts(
 
     src_after = client.get(f"/api/v1/sources/{src['id']}", headers=admin).json()
     assert src_after["last_synced_at"] is not None
+
+
+MISSING_ID_FEED = f"""<?xml version="1.0" encoding="UTF-8"?>
+<!-- FICTIONAL TEST FEED: one valid entry, one without a yt:videoId element, one with an empty one. -->
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/"
+      xmlns="http://www.w3.org/2005/Atom">
+ <entry>
+  <yt:videoId>fictGAAC002</yt:videoId><yt:channelId>{CHANNEL}</yt:channelId>
+  <title>Comitê de Alocação Global | Abril 2099 (FICTIONAL)</title>
+  <published>2099-04-10T15:00:00+00:00</published>
+ </entry>
+ <entry>
+  <yt:channelId>{CHANNEL}</yt:channelId>
+  <title>Entry without any yt:videoId element (FICTIONAL)</title>
+ </entry>
+ <entry>
+  <yt:videoId>  </yt:videoId><yt:channelId>{CHANNEL}</yt:channelId>
+  <title>Entry with an empty yt:videoId (FICTIONAL)</title>
+ </entry>
+</feed>""".encode()
+
+
+def test_entries_without_video_id_are_counted_as_discovered_and_skipped(
+    client: TestClient, admin: dict[str, str], feed: FakeFeed, db_session: Session
+) -> None:
+    """Every feed entry is accounted for: discovered = new + updated + skipped + failed."""
+    feed.videos = parse_feed(MISSING_ID_FEED)
+    src = _create_source(client, admin)
+    log = _sync(client, admin, src["id"])
+    assert log["status"] == "success"
+    assert (log["items_discovered"], log["items_new"], log["items_updated"], log["items_skipped"],
+            log["items_failed"]) == (3, 1, 0, 2, 0)  # fmt: skip
+    assert log["items_discovered"] == (
+        log["items_new"] + log["items_updated"] + log["items_skipped"] + log["items_failed"]
+    )
+    assert log["metadata"]["issues"] == [
+        {"video_id": "", "outcome": "skipped", "note": "missing video id"},
+        {"video_id": "", "outcome": "skipped", "note": "missing video id"},
+    ]
+    assert [i.external_id for i in db_session.scalars(select(ContentItem)).all()] == ["fictGAAC002"]
+
+    # Mixed with the main fixture (invalid id "bad"): the aggregate counters still add up.
+    feed.videos = parse_feed(FEED) + parse_feed(MISSING_ID_FEED)
+    again = _sync(client, admin, src["id"])
+    assert (again["items_discovered"], again["items_new"], again["items_skipped"], again["items_failed"]) == (
+        7, 3, 4, 0,
+    )  # fmt: skip
+    notes = sorted(i["note"] for i in again["metadata"]["issues"])
+    assert notes == ["invalid video id", "missing video id", "missing video id"]
 
 
 def test_rerun_is_idempotent_and_preserves_original_capture(
@@ -360,7 +409,7 @@ def test_uncertain_items_go_to_triage_and_humans_decide(
         select(AuditEvent).where(AuditEvent.action == "content.relevance_triaged")
     ).one()
     assert event.details["before"]["relevance_status"] == "uncertain"
-    assert event.details["before"]["classifier_version"] == "gaac-rules-1.0"
+    assert event.details["before"]["classifier_version"] == "gaac-rules-1.1"
 
 
 def test_content_listing_filters_and_detail(

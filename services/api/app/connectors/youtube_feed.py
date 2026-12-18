@@ -88,8 +88,9 @@ def _dt(value: str | None) -> datetime | None:
 
 
 def parse_feed(xml: bytes | str) -> list[DiscoveredVideo]:
-    """Parse a YouTube channel Atom feed. Entries missing a valid video id are dropped
-    here and reported by the caller as skipped."""
+    """Parse a YouTube channel Atom feed. Every entry is returned, including those with a
+    missing or invalid video id (video_id is then "" or the raw value), so the sync counts
+    them as discovered and reports them as skipped with a reason."""
     try:
         root = SafeET.fromstring(xml)
     except Exception as exc:  # defusedxml raises several parse/security error types

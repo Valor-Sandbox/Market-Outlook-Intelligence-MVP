@@ -28,6 +28,15 @@ def test_parse_feed_extracts_metadata() -> None:
     assert gaac.raw["adapter"] == "youtube_feed"
 
 
+def test_entry_without_video_id_element_is_kept_for_the_caller_to_skip() -> None:
+    xml = b"""<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015">
+    <entry><title>No yt:videoId element (FICTIONAL)</title></entry></feed>"""
+    videos = parse_feed(xml)
+    assert len(videos) == 1
+    assert videos[0].video_id == ""
+    assert videos[0].title == "No yt:videoId element (FICTIONAL)"
+
+
 def test_missing_dates_are_none_not_invented() -> None:
     bad = parse_feed(FEED)[3]
     assert bad.updated_at is None

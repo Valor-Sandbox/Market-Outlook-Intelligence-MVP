@@ -10,8 +10,9 @@ from app.services.gaac_classifier import CLASSIFIER_VERSION, classify, normalize
         ("COMITE DE ALOCACAO GLOBAL - edição fictícia", ""),
         ("GAAC: visão do mês", None),
         ("Update from the Global Asset Allocation Committee", None),
-        ("Cenários internacionais", "Presidente do Comitê de Alocação Global apresenta a visão"),
-        ("Visão mensal", "Resumo do GAAC de março"),
+        # Description-only strong signal backed by a GAAC-related title signal (1.1).
+        ("Reunião mensal | Março 2099", "Resumo do GAAC de março"),
+        ("Alocação global: cenários", "Presidente do Comitê de Alocação Global apresenta a visão"),
     ],
 )
 def test_strong_signals_are_relevant(title: str, description: str | None) -> None:
@@ -23,8 +24,44 @@ def test_strong_signals_are_relevant(title: str, description: str | None) -> Non
 
 
 def test_reason_says_where_the_signal_was_found() -> None:
-    assert "description" in classify("Visão mensal", "Resumo do GAAC").reason
+    assert "description" in classify("Reunião mensal", "Resumo do GAAC").reason
     assert "title" in classify("GAAC", None).reason
+
+
+def test_version_is_1_1() -> None:
+    assert CLASSIFIER_VERSION == "gaac-rules-1.1"
+
+
+@pytest.mark.parametrize(
+    ("title", "description"),
+    [
+        # Incidental mention / citation of the committee inside unrelated content (FICTIONAL).
+        (
+            "Fundos imobiliários estão baratos? | Expert Drops",
+            "Neste episódio fictício falamos de FIIs. Na semana passada o Comitê de Alocação Global "
+            "também comentou o tema; confira o vídeo no canal.",
+        ),
+        (
+            "🟡 18/12/2099 | ECONOMIA do Brasil | Morning Call",
+            "Destaques do dia (FICTIONAL). Links: playlist do GAAC, Expert Drops, Morning Call.",
+        ),
+        ("Cenários internacionais", "Presidente do Comitê de Alocação Global apresenta a visão"),
+        ("Visão mensal", "Resumo do GAAC de março"),
+    ],
+)
+def test_description_only_strong_mention_goes_to_triage(title: str, description: str) -> None:
+    """Regression (Phase 1 review): a committee mention in the description of otherwise unrelated
+    content must not be auto-classified as GAAC. Expected result: uncertain, so a human decides."""
+    result = classify(title, description)
+    assert result.status == "uncertain"
+    assert "only in description" in result.reason
+    assert "triage" in result.reason
+    assert any(s.kind == "strong" and s.field == "description" for s in result.signals)
+
+
+def test_title_strong_signal_is_relevant_even_with_unrelated_description() -> None:
+    result = classify("Comitê de Alocação Global | Dezembro 2099", "Inscreva-se no canal (FICTIONAL)")
+    assert result.status == "relevant"
 
 
 def test_acronym_requires_word_boundary() -> None:

@@ -82,6 +82,8 @@ Atalhos equivalentes estão no `Makefile` (`make up`, `make test`, `make check`)
 
 ### Fase 1 — caminho de demonstração (API)
 
+> **Tokens são credenciais de alto privilégio.** Uso apenas local/interno; nunca em logs, URLs ou armazenamento do navegador; guarde em cofre de senhas e revogue quando não precisar mais. A API não tem rate limiting e **não está pronta para exposição pública**. Detalhes: [PHASE1_NOTES.md](docs/PHASE1_NOTES.md#operational-security-of-tokens-mandatory-while-this-mechanism-is-in-use).
+
 ```bash
 # 1. Criar um administrador local (o token é exibido uma única vez)
 docker compose exec api python -m app.cli create-user --email admin@example.invalid --name "Admin" --role administrator

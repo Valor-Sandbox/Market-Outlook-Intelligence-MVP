@@ -67,8 +67,10 @@ def _ingest_one(
     db: Session, source: Source, video: DiscoveredVideo, now: datetime, relevance: Counter[str]
 ) -> tuple[str, str | None]:
     """Returns (outcome, note). Outcomes: new | updated | unchanged | skipped."""
+    if not video.video_id:
+        return "skipped", "missing video id"
     if not VIDEO_ID_RE.match(video.video_id):
-        return "skipped", "invalid or missing video id"
+        return "skipped", "invalid video id"
     if video.channel_id and video.channel_id != source.external_source_id:
         return "skipped", "entry belongs to a different channel"
 
