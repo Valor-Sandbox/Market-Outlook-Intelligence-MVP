@@ -1,7 +1,7 @@
 # Implementation Status
 
 **Last updated:** 2026-12-18
-**Current phase:** Phase 0 (repository and technical foundation) — implemented, CI green on PR #1; review blockers from 2026-12-18 addressed and awaiting re-review.
+**Current phase:** Phase 0 — CI green on PR #1, review blockers addressed, awaiting re-review. Phase 1 — implemented on a stacked branch/PR, awaiting review and two product-owner confirmations.
 **Details and evidence:** [PHASE0_ASSESSMENT.md](PHASE0_ASSESSMENT.md)
 
 ## Implemented and verified (Phase 0)
@@ -27,19 +27,33 @@
 - [x] Blocker 2 — log message/exception sanitisation with tests.
 - [ ] Re-review by the independent reviewer.
 
+## Phase 1 — source registry and GAAC discovery (branch `claude/phase1-source-registry`, under review)
+Details: [PHASE1_NOTES.md](PHASE1_NOTES.md), [channel investigation](sources/XP_GAAC_CHANNEL_INVESTIGATION.md).
+- [x] Migration `0002`: approved P1 (classification reason/signals/version/date), P2 (updated/skipped/failed counters), P3 (immutable first capture, last_seen_at, unique canonical URL per source); `api_tokens`.
+- [x] Institution/Source API; create/edit/activate/deactivate restricted to administrators in the backend and audited.
+- [x] YouTube discovery through the public channel feed (no key, no cost), behind an adapter; safe XML parsing (defusedxml); transient vs permanent errors.
+- [x] GAAC classifier `gaac-rules-1.0` (relevant / uncertain / irrelevant with reason, signals and version).
+- [x] Idempotent ingestion preserving original metadata; per-item failure isolation; sync logs with discovered/new/updated/skipped/failed.
+- [x] Manual sync endpoint (inline or Celery job), retries with backoff for transient errors, daily Celery beat schedule.
+- [x] Uncertain-content triage list and human triage decision (audited, machine classification preserved in audit).
+- [x] Tests with fixtures/mocks only: 141 passing (no live YouTube access in CI).
+- [x] Docker stack verified end-to-end with a locally served FICTIONAL feed: 4 discovered → 3 new (1 relevant, 1 uncertain, 1 irrelevant), 1 skipped; re-run → 0 new; triage list shows the uncertain item.
+- [ ] Live sync of the real channel — not possible from the cloud dev environment (youtube.com blocked); recorded there as a retryable `failed` sync. Real feed structure/content inspected in the product owner's browser instead.
+- [ ] Product-owner confirmation of channel ID `UCf15n72n6pV0RK6-GOi1s1Q` (D1).
+- [ ] Product-owner approval of the minimal bearer-token access control until Phase 4 (security decision).
+
 ## Not started
-- [ ] Phase 1 — source registry and GAAC discovery.
 - [ ] Phase 2 — transcripts and evidence.
 - [ ] Phase 3 — AI Intelligence Engine.
 - [ ] Phase 4 — authentication, RBAC and Review Center.
 - [ ] Phase 5+ — UI, history, macro data, reports, hardening.
 
 ## Blocked on product-owner input (see PHASE0_ASSESSMENT §8)
-- [ ] XP official YouTube channel ID (D1).
-- [ ] YouTube Data API key or approval of keyless RSS discovery (D2).
-- [ ] Transcript rights/approach (D3).
+- [ ] Confirm XP channel ID `UCf15n72n6pV0RK6-GOi1s1Q` from the collected evidence (D1).
+- [x] D2 decided: public feed only, no API key, no Google Cloud project.
+- [ ] Transcript approach (D3): no unofficial extraction; legitimate options to be presented in Phase 2.
 - [ ] Authentication approach (D4) and AI provider (D5).
-- [ ] Approval of additive data-model/contract proposals P1–P13 (D6).
+- [x] P1–P3 approved and applied in Phase 1. [ ] P4–P13 pending (later phases).
 
 ## Not yet verified / not complete (unchanged from planning)
 - [ ] YouTube discovery connector tested with credentials.
@@ -49,4 +63,4 @@
 - [ ] Deployment, backups, monitoring and security review.
 
 ## Current next action
-Independent re-review of PR #1. Phase 1 proceeds on its own branch/PR (decisions D1–D3 and P1–P3 recorded on PR #1).
+Independent re-review of PR #1 and of the Phase 1 PR; product owner confirms D1 and the interim access-control mechanism.

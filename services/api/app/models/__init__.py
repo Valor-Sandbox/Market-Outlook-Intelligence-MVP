@@ -12,7 +12,7 @@ from app.models.analysis import (
     scenario_evidences,
 )
 from app.models.content import ContentItem, ContentSegment, OriginalAsset, Transcript
-from app.models.governance import AuditEvent, Report, ReportVersion, Review, Role, User, user_roles
+from app.models.governance import ApiToken, AuditEvent, Report, ReportVersion, Review, Role, User, user_roles
 from app.models.history import (
     CrossInstitutionalComparison,
     ViewChange,
@@ -25,6 +25,7 @@ from app.models.registry import Institution, Source, SourceSyncLog
 
 __all__ = [
     "AnalysisRun",
+    "ApiToken",
     "AuditEvent",
     "ContentItem",
     "ContentSegment",

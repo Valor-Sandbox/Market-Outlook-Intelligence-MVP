@@ -36,16 +36,18 @@ Acceptance:
 ## Phase 1 — Source registry and GAAC discovery
 
 Tasks:
-- [ ] Implement Institution and Source models/APIs.
-- [ ] Implement Administrator-only source create/edit/activate/deactivate.
-- [ ] Add source sync logs.
-- [ ] Confirm official XP YouTube channel ID using authoritative source; store as configuration.
-- [ ] Implement YouTube discovery adapter.
-- [ ] Implement candidate relevance classifier with reason, signals and version.
-- [ ] Implement idempotent content ingestion.
-- [ ] Add manual sync endpoint and job.
-- [ ] Add uncertain-content triage list.
-- [ ] Add connector unit tests with fixtures/mocks.
+- [x] Implement Institution and Source models/APIs.
+- [x] Implement Administrator-only source create/edit/activate/deactivate.
+- [x] Add source sync logs.
+- [ ] Confirm official XP YouTube channel ID using authoritative source; store as configuration. *(Evidence collected — `UCf15n72n6pV0RK6-GOi1s1Q`, see docs/sources/XP_GAAC_CHANNEL_INVESTIGATION.md — awaiting product-owner confirmation; stored as source configuration, not code.)*
+- [x] Implement YouTube discovery adapter.
+- [x] Implement candidate relevance classifier with reason, signals and version.
+- [x] Implement idempotent content ingestion.
+- [x] Add manual sync endpoint and job.
+- [x] Add uncertain-content triage list.
+- [x] Add connector unit tests with fixtures/mocks.
+
+Status: implemented on branch `claude/phase1-source-registry` (stacked on PR #1), pending review; decisions and limitations in docs/PHASE1_NOTES.md. Discovery uses the public channel feed (D2), not the YouTube Data API.
 
 Acceptance:
 - Administrator can configure the source without code changes.

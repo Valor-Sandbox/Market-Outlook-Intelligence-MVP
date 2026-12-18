@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- FICTIONAL TEST FIXTURE. Mirrors the structure of a YouTube channel Atom feed.
+     Titles/descriptions are invented; they are not real XP content or market facts. -->
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <id>yt:channel:AAAAAAAAAAAAAAAAAAAAAA</id>
+ <yt:channelId>AAAAAAAAAAAAAAAAAAAAAA</yt:channelId>
+ <title>FICTIONAL CHANNEL</title>
+ <entry>
+  <id>yt:video:fictGAAC001</id>
+  <yt:videoId>fictGAAC001</yt:videoId>
+  <yt:channelId>UCAAAAAAAAAAAAAAAAAAAAAA</yt:channelId>
+  <title>Comitê de Alocação Global | Março 2099 (FICTIONAL)</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=fictGAAC001"/>
+  <author><name>FICTIONAL</name><uri>https://www.youtube.com/channel/UCAAAAAAAAAAAAAAAAAAAAAA</uri></author>
+  <published>2099-03-10T15:00:00+00:00</published>
+  <updated>2099-03-10T16:00:00+00:00</updated>
+  <media:group>
+   <media:title>Comitê de Alocação Global | Março 2099 (FICTIONAL)</media:title>
+   <media:thumbnail url="https://i.ytimg.example/fictGAAC001.jpg" width="480" height="360"/>
+   <media:description>FICTIONAL. Apresentação de cenários internacionais do comitê fictício.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:fictMORN001</id>
+  <yt:videoId>fictMORN001</yt:videoId>
+  <yt:channelId>UCAAAAAAAAAAAAAAAAAAAAAA</yt:channelId>
+  <title>10/03/2099 | COPOM fictício e juros | Morning Call (FICTIONAL)</title>
+  <published>2099-03-10T11:50:00+00:00</published>
+  <updated>2099-03-10T12:00:00+00:00</updated>
+  <media:group>
+   <media:description>FICTIONAL. Reunião do Comitê de Política Monetária fictício.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:fictUNCE001</id>
+  <yt:videoId>fictUNCE001</yt:videoId>
+  <yt:channelId>UCAAAAAAAAAAAAAAAAAAAAAA</yt:channelId>
+  <title>Alocação global em 2100: onde investir? (FICTIONAL)</title>
+  <published>2099-03-09T21:00:00+00:00</published>
+  <updated>2099-03-09T21:00:00+00:00</updated>
+  <media:group>
+   <media:description>FICTIONAL. Visão de especialistas fictícios.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:bad</id>
+  <yt:videoId>bad</yt:videoId>
+  <yt:channelId>UCAAAAAAAAAAAAAAAAAAAAAA</yt:channelId>
+  <title>Entry with an invalid video id (FICTIONAL)</title>
+  <published>2099-03-08T10:00:00+00:00</published>
+ </entry>
+</feed>

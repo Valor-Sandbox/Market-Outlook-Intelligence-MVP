@@ -75,6 +75,9 @@ class SourceSyncLog(Base):
         CheckConstraint(in_list("status", SYNC_STATUSES), name="status"),
         CheckConstraint("items_discovered >= 0", name="items_discovered"),
         CheckConstraint("items_new >= 0", name="items_new"),
+        CheckConstraint("items_updated >= 0", name="items_updated"),
+        CheckConstraint("items_skipped >= 0", name="items_skipped"),
+        CheckConstraint("items_failed >= 0", name="items_failed"),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -88,6 +91,11 @@ class SourceSyncLog(Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False)
     items_discovered: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     items_new: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    # P2 (approved 2026-12-18): full per-run accounting.
+    items_updated: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    items_skipped: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    items_failed: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    triggered_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("moi.users.id", ondelete="RESTRICT"))
     error_code: Mapped[str | None] = mapped_column(String(100))
     error_message: Mapped[str | None] = mapped_column(Text)
     metadata_: Mapped[dict[str, Any]] = mapped_column(

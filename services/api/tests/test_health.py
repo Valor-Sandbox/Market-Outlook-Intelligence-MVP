@@ -15,7 +15,7 @@ def test_health_is_dependency_free(client: TestClient) -> None:
 def test_ready_reports_database_and_redis(client: TestClient) -> None:
     resp = client.get("/api/v1/ready")
     body = resp.json()
-    assert body["checks"]["database"] == {"status": "ok", "detail": "migration 0001"}
+    assert body["checks"]["database"] == {"status": "ok", "detail": "migration 0002"}
     # Redis is a hard dependency of readiness; CI provides it as a service.
     assert body["checks"]["redis"]["status"] == "ok"
     assert resp.status_code == 200

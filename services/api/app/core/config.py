@@ -37,6 +37,14 @@ class Settings(BaseSettings):
     ai_prompt_version: str | None = None
     analysis_schema_version: str = "1.0"
 
+    # Phase 1: discovery. "inline" runs a manual sync inside the request (local/dev/tests);
+    # "celery" enqueues it on the worker.
+    sync_execution_mode: Literal["inline", "celery"] = "inline"
+    youtube_feed_base_url: str = "https://www.youtube.com/feeds/videos.xml"
+    http_timeout_seconds: float = 15.0
+    # Daily scheduled sync of active sources (UTC hour; 10 UTC = 07:00 in São Paulo).
+    scheduled_sync_hour_utc: int = Field(default=10, ge=0, le=23)
+
     object_storage_endpoint: str | None = None
     object_storage_bucket: str | None = None
 
