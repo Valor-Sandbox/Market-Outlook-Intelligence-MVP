@@ -165,7 +165,7 @@ def test_sync_discovers_classifies_and_logs_counts(
     assert (gaac.relevance_status, gaac.ingestion_status, gaac.content_type) == (
         "relevant", "captured", "committee_transcript",
     )  # fmt: skip
-    assert gaac.classifier_version == "gaac-rules-1.1"
+    assert gaac.classifier_version == "gaac-rules-1.2"
     assert "Strong GAAC signal" in (gaac.relevance_reason or "")
     assert gaac.relevance_signals and gaac.original_metadata["video_id"] == "fictGAAC001"
     # Generic XP macro content is not treated as GAAC and is not captured for processing.
@@ -250,6 +250,43 @@ def test_rerun_is_idempotent_and_preserves_original_capture(
     assert item.metadata_["title"].endswith("[editado]")
     assert item.title == v.title
     assert item.relevance_status == "relevant"  # no silent re-classification
+    assert db_session.scalar(select(func.count()).select_from(ContentItem)) == 3
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("thumbnail_url", "https://i.ytimg.example/fictGAAC001-v2.jpg"),
+        ("updated", "2099-03-11T09:00:00+00:00"),
+    ],
+)
+def test_non_text_metadata_change_updates_latest_metadata_only(
+    client: TestClient, admin: dict[str, str], feed: FakeFeed, db_session: Session, field: str, value: str
+) -> None:
+    """Regression (Phase 1 review): a change in any feed field, not only title/description,
+    refreshes metadata_; original_metadata, title and classification stay immutable."""
+    src = _create_source(client, admin)
+    _sync(client, admin, src["id"])
+    v = feed.videos[0]
+    assert v.raw[field] != value
+    feed.videos[0] = DiscoveredVideo(
+        video_id=v.video_id, channel_id=v.channel_id, title=v.title, description=v.description,
+        published_at=v.published_at, updated_at=v.updated_at, author_name=v.author_name,
+        raw={**v.raw, field: value},
+    )  # fmt: skip
+    second = _sync(client, admin, src["id"])
+    assert (second["items_discovered"], second["items_new"], second["items_updated"], second["items_skipped"],
+            second["items_failed"]) == (4, 0, 1, 3, 0)  # fmt: skip
+    db_session.expire_all()
+    item = db_session.scalars(select(ContentItem).where(ContentItem.external_id == v.video_id)).one()
+    assert item.metadata_[field] == value
+    assert item.original_metadata[field] == v.raw[field]
+    assert item.original_metadata == dict(v.raw)
+    assert (item.title, item.relevance_status, item.classifier_version) == (
+        v.title, "relevant", "gaac-rules-1.2",
+    )  # fmt: skip
+    third = _sync(client, admin, src["id"])  # same payload again: nothing to update
+    assert (third["items_new"], third["items_updated"], third["items_skipped"]) == (0, 0, 4)
     assert db_session.scalar(select(func.count()).select_from(ContentItem)) == 3
 
 
@@ -409,7 +446,7 @@ def test_uncertain_items_go_to_triage_and_humans_decide(
         select(AuditEvent).where(AuditEvent.action == "content.relevance_triaged")
     ).one()
     assert event.details["before"]["relevance_status"] == "uncertain"
-    assert event.details["before"]["classifier_version"] == "gaac-rules-1.1"
+    assert event.details["before"]["classifier_version"] == "gaac-rules-1.2"
 
 
 def test_content_listing_filters_and_detail(

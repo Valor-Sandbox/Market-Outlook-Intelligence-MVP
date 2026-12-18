@@ -32,16 +32,17 @@ Details: [PHASE1_NOTES.md](PHASE1_NOTES.md), [channel investigation](sources/XP_
 - [x] Migration `0002`: approved P1 (classification reason/signals/version/date), P2 (updated/skipped/failed counters), P3 (immutable first capture, last_seen_at, unique canonical URL per source); `api_tokens`.
 - [x] Institution/Source API; create/edit/activate/deactivate restricted to administrators in the backend and audited.
 - [x] YouTube discovery through the public channel feed (no key, no cost), behind an adapter; safe XML parsing (defusedxml); transient vs permanent errors.
-- [x] GAAC classifier `gaac-rules-1.1` (relevant / uncertain / irrelevant with reason, signals and version). 1.1 sends a description-only committee mention to triage (incidental-mention regression test); pending PO acknowledgement.
-- [x] Idempotent ingestion preserving original metadata; per-item failure isolation; sync logs with discovered/new/updated/skipped/failed.
+- [x] GAAC classifier `gaac-rules-1.2` (relevant / uncertain / irrelevant with reason, signals and version). Since 1.1 a description-only committee mention goes to triage unless a specific title signal (global-allocation context or configured participant) corroborates it; generic committee/meeting wording does not (1.2). Pending PO acknowledgement.
+- [x] Idempotent ingestion preserving original metadata; any change in the feed payload (not only title/description) refreshes `metadata` and counts as updated; per-item failure isolation; sync logs with discovered/new/updated/skipped/failed.
 - [x] Manual sync endpoint (inline or Celery job), retries with backoff for transient errors, daily Celery beat schedule.
 - [x] Uncertain-content triage list and human triage decision (audited, machine classification preserved in audit).
 - [x] Sync counters account for every feed entry, including entries with no `yt:videoId` element (discovered + skipped, reason "missing video id") or an invalid id ("invalid video id"); aggregate test checks discovered = new + updated + skipped + failed.
 - [x] Token operational-security rules and "not ready for public exposure" documented (PHASE1_NOTES).
 - [x] Feed-window operation documented: ~15 entries (~10 days), daily sync required, no automatic backfill; manual URL registration is a proposal only, not implemented.
-- [x] Tests with fixtures/mocks only: 149 passing (no live YouTube access in CI).
-- [x] Docker stack verified end-to-end with a locally served FICTIONAL feed (classifier 1.0; the fixture entries classify the same under 1.1): 4 discovered → 3 new (1 relevant, 1 uncertain, 1 irrelevant), 1 skipped; re-run → 0 new; triage list shows the uncertain item. This proves pipeline logic only, not a real sync.
-- [ ] Live sync of the real channel — not possible from the cloud dev environment (youtube.com blocked); recorded there as a retryable `failed` sync. Real feed structure/content inspected in the product owner's browser instead.
+- [x] Tests with fixtures/mocks only: 163 passing (no live YouTube access in CI).
+- [x] Docker stack verified end-to-end with a locally served FICTIONAL feed (classifier 1.0; the fixture entries classify the same under 1.2): 4 discovered → 3 new (1 relevant, 1 uncertain, 1 irrelevant), 1 skipped; re-run → 0 new; triage list shows the uncertain item. This proves pipeline logic only, not a real sync.
+- [ ] **Live validation of the real XP feed — PENDING, not passed.** Run from the cloud dev environment on 2026-12-18T17:55Z with `python -m app.tools.live_feed_check --persist` (real connector, no mocks): failed at the egress proxy (CONNECT to www.youtube.com:443 refused with 403; no HTTP response; DNS/TLS never reached). Must be run where youtube.com is reachable (e.g. the product owner's machine); command and expected evidence in PHASE1_NOTES. The real feed's structure/content was only inspected in the product owner's browser.
+- [x] Live-check tool `app/tools/live_feed_check.py` (opt-in, never in CI) with mocked-transport tests.
 - [x] Product owner confirmed channel ID `UCf15n72n6pV0RK6-GOi1s1Q` (D1, 2026-12-18).
 - [x] Product owner approved the minimal bearer-token access control until Phase 4 (2026-12-18).
 
@@ -67,4 +68,6 @@ Details: [PHASE1_NOTES.md](PHASE1_NOTES.md), [channel investigation](sources/XP_
 
 ## Current next action
 Independent re-review of the Phase 1 PR after the review adjustments (missing videoId counters,
-incidental-mention rule 1.1, token operational security, feed-window operation).
+incidental-mention rules 1.1/1.2, full-payload metadata updates, token operational security,
+feed-window operation). Separately pending: real validation of the public XP feed (requested on the PR);
+the cloud dev environment cannot reach youtube.com, so it must run on the product owner's machine.

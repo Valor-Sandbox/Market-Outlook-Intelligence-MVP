@@ -10,8 +10,8 @@ from app.services.gaac_classifier import CLASSIFIER_VERSION, classify, normalize
         ("COMITE DE ALOCACAO GLOBAL - edição fictícia", ""),
         ("GAAC: visão do mês", None),
         ("Update from the Global Asset Allocation Committee", None),
-        # Description-only strong signal backed by a GAAC-related title signal (1.1).
-        ("Reunião mensal | Março 2099", "Resumo do GAAC de março"),
+        # Description-only strong signal corroborated by a specific title signal (1.2).
+        ("Alocação global: visão de março", "Resumo do GAAC de março"),
         ("Alocação global: cenários", "Presidente do Comitê de Alocação Global apresenta a visão"),
     ],
 )
@@ -24,12 +24,12 @@ def test_strong_signals_are_relevant(title: str, description: str | None) -> Non
 
 
 def test_reason_says_where_the_signal_was_found() -> None:
-    assert "description" in classify("Reunião mensal", "Resumo do GAAC").reason
+    assert "description" in classify("Alocação global", "Resumo do GAAC").reason
     assert "title" in classify("GAAC", None).reason
 
 
-def test_version_is_1_1() -> None:
-    assert CLASSIFIER_VERSION == "gaac-rules-1.1"
+def test_version_is_1_2() -> None:
+    assert CLASSIFIER_VERSION == "gaac-rules-1.2"
 
 
 @pytest.mark.parametrize(
@@ -47,6 +47,10 @@ def test_version_is_1_1() -> None:
         ),
         ("Cenários internacionais", "Presidente do Comitê de Alocação Global apresenta a visão"),
         ("Visão mensal", "Resumo do GAAC de março"),
+        # (a) Generic committee/meeting wording in the title does not corroborate (1.2).
+        ("Reunião do comitê", "Na semana passada o Comitê de Alocação Global comentou o tema (FICTIONAL)."),
+        ("Reunião mensal | Março 2099", "Resumo do GAAC de março"),
+        ("Edição especial do comitê", "Playlist do GAAC no canal (FICTIONAL)."),
     ],
 )
 def test_description_only_strong_mention_goes_to_triage(title: str, description: str) -> None:
@@ -123,3 +127,33 @@ def test_no_signal_is_irrelevant_with_reason() -> None:
 
 def test_normalize_strips_accents_case_and_whitespace() -> None:
     assert normalize("  Comitê   de ALOCAÇÃO\nGlobal ") == "comite de alocacao global"
+
+
+@pytest.mark.parametrize(
+    ("title", "members"),
+    [
+        ("Alocação global: visão de dezembro (FICTIONAL)", ()),
+        ("Com Fulana de Tal (FICTIONAL)", ("Fulana de Tal",)),
+    ],
+)
+def test_specific_title_signal_corroborates_description_strong_signal(
+    title: str, members: tuple[str, ...]
+) -> None:
+    """(b) A specific title signal (global-allocation context or configured participant)
+    corroborates a strong signal in the description: relevant, per the documented rule."""
+    result = classify(title, "Resumo do Comitê de Alocação Global (FICTIONAL).", committee_members=members)
+    assert result.status == "relevant"
+    assert "Strong GAAC signal" in result.reason
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "GAAC | Dezembro 2099",
+        "Comitê de Alocação Global | Dezembro 2099",
+        "Global Asset Allocation Committee",
+    ],
+)
+def test_strong_title_signal_is_relevant(title: str) -> None:
+    """(c) A strong signal in the title is relevant on its own."""
+    assert classify(title, None).status == "relevant"

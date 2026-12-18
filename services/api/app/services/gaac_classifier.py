@@ -5,12 +5,14 @@ Implements docs/GAAC_PIPELINE.md §3:
   "Comitê de Alocação Global";
 * complementary signals: committee wording, global-allocation context, periodic
   meeting/edition wording, configured committee participants;
-* relevant  = a strong signal in the title; or a strong signal in the description backed by
-  at least one GAAC-related signal in the title (1.1); or a consistent combination of complementary
+* relevant  = a strong signal in the title; or a strong signal in the description corroborated
+  by a *specific* signal in the title (global-allocation context or a configured committee
+  participant, 1.2); or a consistent combination of complementary
   signals (committee wording + global-allocation context + a meeting/edition reference
   or a configured participant);
-* uncertain = a strong signal found only in the description, with nothing GAAC-related in the
-  title (it may be an incidental mention or citation inside unrelated content, 1.1); or partial
+* uncertain = a strong signal found only in the description, without a specific corroborating
+  signal in the title (it may be an incidental mention or citation inside unrelated content;
+  generic committee/meeting wording in the title is not enough, 1.2); or partial
   evidence: two of the complementary categories, or a global-allocation context alone (closest
   topic, so a human decides);
 * irrelevant = no signal, or only generic committee/meeting wording. Generic
@@ -23,6 +25,8 @@ Changelog:
 * gaac-rules-1.1: a strong signal only in the description no longer makes an item relevant on its
   own. Without any GAAC-related signal in the title it is ``uncertain`` (human triage), because the
   description of unrelated content can merely cite the committee. Requested in the Phase 1 review.
+* gaac-rules-1.2: only specific title signals (TITLE_CORROBORATING_SIGNALS) corroborate a
+  description-only strong signal; generic committee or meeting/edition wording alone does not.
 """
 
 import re
@@ -31,7 +35,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal
 
-CLASSIFIER_VERSION = "gaac-rules-1.1"
+CLASSIFIER_VERSION = "gaac-rules-1.2"
 
 Status = Literal["relevant", "uncertain", "irrelevant"]
 
@@ -50,6 +54,10 @@ COMPLEMENTARY_PATTERNS: dict[str, re.Pattern[str]] = {
     ),
     "meeting_or_edition": re.compile(r"\b(reuniao|meeting|edicao|edition)\b"),
 }
+
+# Title signals specific enough to corroborate a strong signal found only in the description.
+# Generic committee wording and meeting/edition references are deliberately excluded (1.2).
+TITLE_CORROBORATING_SIGNALS = frozenset({"global_allocation_context", "committee_member"})
 
 
 @dataclass(frozen=True)
@@ -104,8 +112,11 @@ def classify(
     if strong:
         where = sorted({s.field for s in strong})
         names = sorted({s.name for s in strong})
-        title_backed = any(s.field == "title" for s in signals)
-        if title_backed:
+        corroborated = any(
+            s.field == "title" and (s.kind == "strong" or s.name in TITLE_CORROBORATING_SIGNALS)
+            for s in signals
+        )
+        if corroborated:
             return Classification(
                 "relevant",
                 f"Strong GAAC signal ({', '.join(names)}) in {' and '.join(where)}",
@@ -113,8 +124,8 @@ def classify(
             )
         return Classification(
             "uncertain",
-            f"Strong GAAC signal ({', '.join(names)}) only in description, with no GAAC-related "
-            "signal in the title; may be an incidental mention or citation; needs human triage",
+            f"Strong GAAC signal ({', '.join(names)}) only in description, not corroborated by a "
+            "specific title signal; may be an incidental mention or citation; needs human triage",
             tuple(signals),
         )
 

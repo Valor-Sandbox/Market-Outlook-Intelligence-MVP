@@ -9,9 +9,11 @@
   (metadata only — nothing is transcribed or analysed).
 """
 
+import json
 import logging
 import uuid
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -63,6 +65,11 @@ def _committee_members(source: Source) -> list[str]:
     return [m for m in members if isinstance(m, str)] if isinstance(members, list) else []
 
 
+def _stable(payload: Mapping[str, Any] | None) -> str:
+    """Order-independent, JSON-normalised form of a feed payload, for change detection."""
+    return json.dumps(payload or {}, sort_keys=True, ensure_ascii=False, default=str)
+
+
 def _ingest_one(
     db: Session, source: Source, video: DiscoveredVideo, now: datetime, relevance: Counter[str]
 ) -> tuple[str, str | None]:
@@ -83,12 +90,11 @@ def _ingest_one(
 
     if existing is not None:
         existing.last_seen_at = now
-        changed = (existing.metadata_.get("title"), existing.metadata_.get("description")) != (
-            raw.get("title"),
-            raw.get("description"),
-        )
-        if changed:
-            existing.metadata_ = raw  # latest operational view; original_metadata untouched
+        if _stable(existing.metadata_) != _stable(raw):
+            # Any change in the feed payload (title, description, dates, author, thumbnail, ...)
+            # refreshes the latest operational view. original_metadata, title and the
+            # classification stay as first captured.
+            existing.metadata_ = raw
             return "updated", None
         return "unchanged", None
 

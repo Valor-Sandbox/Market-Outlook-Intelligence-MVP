@@ -28,9 +28,12 @@ Tests: `test_canonical_url_is_derived_from_video_id_only`,
 `test_rerun_is_idempotent_and_preserves_original_capture`.
 
 ## Idempotency and failure isolation
-- The identity is `(source_id, external_id)`. A re-run never inserts duplicates. A changed
-  title/description updates `metadata` (counted as *updated*). The row's `title`/`description` and
-  `original_metadata` keep the first capture.
+- The identity is `(source_id, external_id)`. A re-run never inserts duplicates. A change in
+  **any** field of the feed payload (title, description, published/updated dates, author, thumbnail,
+  …), compared in a key-order-independent JSON form, replaces `metadata` with the latest payload and
+  is counted as *updated*. The row's `title`/`description`/`published_at`, the classification and
+  `original_metadata` keep the first capture. An identical payload is counted as *skipped*. Regression
+  test: `test_non_text_metadata_change_updates_latest_metadata_only` (thumbnail and `updated` cases).
 - Each item has its own savepoint. A failing item is counted as *failed* and the sync ends as
   `partial`. The next sync picks the item up again.
 - Classification happens once, at first capture. It is never re-run silently. Changes go through
@@ -42,15 +45,18 @@ Tests: `test_canonical_url_is_derived_from_video_id_only`,
   metadata only. They are kept so that classifications can be audited and triaged, and nothing further
   is processed for them.
 
-## GAAC classifier `gaac-rules-1.1`
+## GAAC classifier `gaac-rules-1.2`
 These rules implement GAAC_PIPELINE §3. Text is compared case- and accent-insensitively.
 - **Strong** (title or description): `GAAC` (as a whole word), "Global Asset Allocation Committee",
   "Comitê de Alocação Global".
   - A strong signal in the **title** makes the item **relevant**.
-  - A strong signal only in the **description** makes it **relevant** only if the title also carries a
-    GAAC-related signal (any strong or complementary signal below). Otherwise it is **uncertain** and
-    goes to triage, because the description of unrelated content can just cite the committee
-    (for example "na semana passada o Comitê de Alocação Global também comentou…" or a playlist link).
+  - A strong signal only in the **description** makes it **relevant** only if the title carries a
+    **specific** corroborating signal: global-allocation context or a configured committee
+    participant (`TITLE_CORROBORATING_SIGNALS`). Generic committee wording or a meeting/edition
+    reference in the title (for example "Reunião do comitê") is **not** enough. Otherwise the item is
+    **uncertain** and goes to triage, because the description of unrelated content can just cite the
+    committee (for example "na semana passada o Comitê de Alocação Global também comentou…" or a
+    playlist link).
 - **Complementary** categories:
   - committee wording, excluding Copom ("Comitê de Política Monetária") and FOMC;
   - global-allocation context ("alocação global", "global allocation", …);
@@ -75,7 +81,15 @@ These rules implement GAAC_PIPELINE §3. Text is compared case- and accent-insen
     "o que disse o Comitê de Alocação Global") is still `relevant`. Such an item would be captured,
     but nothing reaches official intelligence without human review (Phase 4).
   - The real December 2026 GAAC video (`cl-REGQonsU`) has the strong signal in its title, so it stays
-    `relevant` under 1.1. Items already classified are not re-classified (see Ingestion).
+    `relevant` under 1.1 and 1.2. Items already classified are not re-classified (see Ingestion).
+- `gaac-rules-1.2` (Phase 1 review, 2026-12-18): in 1.1 any title signal corroborated a
+  description-only strong signal, so generic wording such as "Reunião do comitê" could still promote
+  an incidental mention to `relevant`. Now only global-allocation context or a configured participant
+  in the title corroborates. Tests: (a) generic title + incidental description mention → `uncertain`
+  (`test_description_only_strong_mention_goes_to_triage`); (b) specific title signal + description
+  strong signal → `relevant` (`test_specific_title_signal_corroborates_description_strong_signal`);
+  (c) strong title signal → `relevant` (`test_strong_title_signal_is_relevant`). Same PO-acknowledgement
+  status as 1.1.
 
 Any rule change must bump `CLASSIFIER_VERSION`.
 
@@ -111,6 +125,41 @@ credentials, no shared secret and no plaintext storage, and it is never used in 
 **Decision:** on 2026-12-18 the product owner approved keeping this mechanism until Phase 4. All authorisation
 checks are written against roles (`require_roles`) and do not depend on how a user authenticates, so
 replacing the mechanism later does not change them.
+
+## Live validation of the real XP feed (requested in the Phase 1 review) — PENDING
+Status: **not passed yet.** The cloud development environment cannot reach `www.youtube.com`.
+
+Attempt from the cloud environment on 2026-12-18T17:55Z, using the implemented connector
+(`python -m app.tools.live_feed_check --persist`, no mocks):
+- result: `FAILED - feed not reachable`, connector error `transient_connector_error`, exit code 2;
+- no HTTP response was received (`http: []`);
+- diagnosis stage `proxy/firewall`: the environment's egress proxy refused the CONNECT to
+  `www.youtube.com:443` with `403 Forbidden` ("no rule or network setting allows this host");
+- DNS: the container has no direct name resolution (`gaierror`); all egress goes through that proxy,
+  so DNS and TLS were never reached. Timeout was not involved.
+
+No workaround was attempted, nothing was mocked in its place, and nothing was persisted. The check
+has to run where `www.youtube.com` is reachable, e.g. the product owner's machine:
+
+```bash
+cd services/api
+# requires uv (https://docs.astral.sh/uv/) or the Docker stack below
+uv run python -m app.tools.live_feed_check --output live_feed_report.json            # fetch + classify only
+# with a local dev database (never production):
+DATABASE_URL=postgresql+psycopg://moi:moi@localhost:5432/moi uv run alembic upgrade head
+DATABASE_URL=postgresql+psycopg://moi:moi@localhost:5432/moi \
+  uv run python -m app.tools.live_feed_check --persist --output live_feed_report.json
+# or: docker compose up -d postgres migrate && docker compose run --rm api \
+#       python -m app.tools.live_feed_check --persist
+```
+
+The tool (`app/tools/live_feed_check.py`) uses the production connector and sync code unchanged and
+reports: HTTP status and UTC time (from httpx's own request log), number of entries, every title,
+video ID and publication date, whether `cl-REGQonsU` is present (and, if not, the oldest entry date to
+tell a window roll-off from a channel mismatch), the classifier's status, reason, version and signals
+for it, and with `--persist` the created record plus the counters of two consecutive syncs and a
+duplicate check. It records no headers, cookies or tokens, needs no credentials and costs nothing.
+CI never runs it against YouTube; `tests/test_live_feed_check.py` covers it with mocked transports.
 
 ## Known limitations
 - **Feed window.** The public feed lists only the ~15 latest uploads. For the XP channel that was about
