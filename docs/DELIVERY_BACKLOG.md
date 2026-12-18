@@ -39,7 +39,7 @@ Tasks:
 - [x] Implement Institution and Source models/APIs.
 - [x] Implement Administrator-only source create/edit/activate/deactivate.
 - [x] Add source sync logs.
-- [ ] Confirm official XP YouTube channel ID using authoritative source; store as configuration. *(Evidence collected — `UCf15n72n6pV0RK6-GOi1s1Q`, see docs/sources/XP_GAAC_CHANNEL_INVESTIGATION.md — awaiting product-owner confirmation; stored as source configuration, not code.)*
+- [x] Confirm official XP YouTube channel ID using authoritative source; store as configuration. *(`UCf15n72n6pV0RK6-GOi1s1Q`, evidence in docs/sources/XP_GAAC_CHANNEL_INVESTIGATION.md, confirmed by the product owner on 2026-12-18; stored as source configuration, not code.)*
 - [x] Implement YouTube discovery adapter.
 - [x] Implement candidate relevance classifier with reason, signals and version.
 - [x] Implement idempotent content ingestion.

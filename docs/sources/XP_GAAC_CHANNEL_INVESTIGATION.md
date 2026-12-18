@@ -1,6 +1,6 @@
 # Investigation — XP official YouTube channel for GAAC (decision D1)
 
-**Status:** evidence collected; **awaiting product-owner confirmation**. Nothing is hard-coded: the
+**Status:** **confirmed by the product owner on 2026-12-18**: `https://www.youtube.com/channel/UCf15n72n6pV0RK6-GOi1s1Q` opens XP's official page. Nothing is hard-coded: the
 channel is configured as a source through the API by an administrator.
 **Date of investigation:** 2026-12-18 (UTC).
 
@@ -44,9 +44,10 @@ E1–E4 are consistent: the handle, the reference GAAC video and the feed all po
 3. **The reference video's title does not contain the word "GAAC".** It uses "Comitê de Alocação
    Global". This confirms the GAAC_PIPELINE rule that classification cannot rely on the acronym alone.
 
-## Requested confirmation
-Please confirm that `UCf15n72n6pV0RK6-GOi1s1Q` (handle `@XP_Oficial`) is the GAAC source channel. Once
-confirmed, an administrator registers it (README → "Phase 1 demo path"), with no code change.
+## Confirmation
+On 2026-12-18 the product owner opened `https://www.youtube.com/channel/UCf15n72n6pV0RK6-GOi1s1Q` and confirmed
+that it is XP's official page. That makes it the GAAC source channel. It remains configuration: an administrator
+registers it through the API (README → "Fase 1 — caminho de demonstração"), with no code change.
 
 ## Proposal (not implemented): backfill of earlier GAAC months
 The feed cannot reach older videos, and the API-key route is excluded (D2). A free and legitimate option

@@ -87,11 +87,11 @@ Atalhos equivalentes estão no `Makefile` (`make up`, `make test`, `make check`)
 docker compose exec api python -m app.cli create-user --email admin@example.invalid --name "Admin" --role administrator
 export H="Authorization: Bearer <token>"
 
-# 2. Cadastrar a instituição e a fonte (sem alterar código). Channel ID: ver docs/sources/XP_GAAC_CHANNEL_INVESTIGATION.md
+# 2. Cadastrar a instituição e a fonte (sem alterar código). Channel ID confirmado pelo PO: ver docs/sources/XP_GAAC_CHANNEL_INVESTIGATION.md
 curl -s -H "$H" -H 'Content-Type: application/json' localhost:8000/api/v1/institutions -d '{"name":"XP Investimentos","country":"BR"}'
 curl -s -H "$H" -H 'Content-Type: application/json' localhost:8000/api/v1/sources -d '{
   "institution_id":"<id>","name":"XP GAAC (YouTube)","source_type":"youtube",
-  "source_url":"https://www.youtube.com/@XP_Oficial","external_source_id":"<channel id confirmado>",
+  "source_url":"https://www.youtube.com/@XP_Oficial","external_source_id":"UCf15n72n6pV0RK6-GOi1s1Q",
   "content_types":["committee_transcript"],"is_active":true}'
 
 # 3. Sincronizar manualmente e inspecionar
