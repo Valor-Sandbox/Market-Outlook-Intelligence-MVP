@@ -32,7 +32,7 @@ Details: [PHASE1_NOTES.md](PHASE1_NOTES.md), [channel investigation](sources/XP_
 - [x] Migration `0002`: approved P1 (classification reason/signals/version/date), P2 (updated/skipped/failed counters), P3 (immutable first capture, last_seen_at, unique canonical URL per source); `api_tokens`.
 - [x] Institution/Source API; create/edit/activate/deactivate restricted to administrators in the backend and audited.
 - [x] YouTube discovery through the public channel feed (no key, no cost), behind an adapter; safe XML parsing (defusedxml); transient vs permanent errors.
-- [x] GAAC classifier `gaac-rules-1.2` (relevant / uncertain / irrelevant with reason, signals and version). Since 1.1 a description-only committee mention goes to triage unless a specific title signal (global-allocation context or configured participant) corroborates it; generic committee/meeting wording does not (1.2). Pending PO acknowledgement.
+- [x] GAAC classifier `gaac-rules-1.2` (relevant / uncertain / irrelevant with reason, signals and version). Since 1.1 a description-only committee mention goes to triage unless a specific title signal (global-allocation context or configured participant) corroborates it; generic committee/meeting wording does not (1.2). Principle accepted by the PO on 2026-12-18.
 - [x] Idempotent ingestion preserving original metadata; any change in the feed payload (not only title/description) refreshes `metadata` and counts as updated; per-item failure isolation; sync logs with discovered/new/updated/skipped/failed.
 - [x] Manual sync endpoint (inline or Celery job), retries with backoff for transient errors, daily Celery beat schedule.
 - [x] Uncertain-content triage list and human triage decision (audited, machine classification preserved in audit).

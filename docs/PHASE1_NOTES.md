@@ -75,8 +75,9 @@ These rules implement GAAC_PIPELINE §3. Text is compared case- and accent-insen
   `test_description_only_strong_mention_goes_to_triage` and
   `test_title_strong_signal_is_relevant_even_with_unrelated_description`.
   - This is stricter than the literal text of GAAC_PIPELINE §3.1 ("título ou descrição"); it only moves
-    items from automatic capture to human triage, never the other way. **Pending product-owner
-    acknowledgement**; reverting is a one-rule change plus a version bump.
+    items from automatic capture to human triage, never the other way. **Accepted by the product
+    owner on 2026-12-18** ("description-only GAAC mention goes to triage"); reverting would be a
+    one-rule change plus a version bump.
   - Known residual risk: a *title* that merely cites the committee (for example a Morning Call titled
     "o que disse o Comitê de Alocação Global") is still `relevant`. Such an item would be captured,
     but nothing reaches official intelligence without human review (Phase 4).
@@ -88,8 +89,8 @@ These rules implement GAAC_PIPELINE §3. Text is compared case- and accent-insen
   in the title corroborates. Tests: (a) generic title + incidental description mention → `uncertain`
   (`test_description_only_strong_mention_goes_to_triage`); (b) specific title signal + description
   strong signal → `relevant` (`test_specific_title_signal_corroborates_description_strong_signal`);
-  (c) strong title signal → `relevant` (`test_strong_title_signal_is_relevant`). Same PO-acknowledgement
-  status as 1.1.
+  (c) strong title signal → `relevant` (`test_strong_title_signal_is_relevant`). 1.2 applies the
+  principle the product owner accepted for 1.1 (2026-12-18) more strictly; it adds no new semantics.
 
 Any rule change must bump `CLASSIFIER_VERSION`.
 
