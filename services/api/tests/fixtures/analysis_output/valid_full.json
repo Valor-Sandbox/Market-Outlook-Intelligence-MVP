@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "content_id": "00000000-0000-4000-8000-000000000001",
+  "analysis": {
+    "status": "completed",
+    "content_summary": "FICTIONAL TEST FIXTURE — not real market content. A fictional committee discusses a fictional economy.",
+    "executive_summary": "FICTIONAL TEST FIXTURE.",
+    "views": [
+      {
+        "topic": "fictional_equities",
+        "region": "Fictionland",
+        "asset_class": "equities",
+        "asset_subclass": null,
+        "instrument_or_market": null,
+        "epistemic_type": "COMMITTEE_CONSENSUS",
+        "direction": "positive",
+        "conviction": "not_available",
+        "horizon": "not_available",
+        "original_expression": "FICTIONAL: o comitê está construtivo com ações de Fictionland",
+        "normalized_statement": "FICTIONAL: the committee is constructive on Fictionland equities.",
+        "provenance": {
+          "direction": {"status": "normalized", "original_value": "construtivo", "normalization_method": "lexicon v0 (fixture)", "notes": null},
+          "conviction": {"status": "not_available", "original_value": null, "normalization_method": null, "notes": "not stated"},
+          "horizon": {"status": "not_available", "original_value": null, "normalization_method": null, "notes": "not stated"}
+        },
+        "extraction_confidence": 0.8,
+        "attribution": "FICTIONAL committee",
+        "evidence": [
+          {
+            "segment_id": "00000000-0000-4000-8000-0000000000a1",
+            "quote": "FICTIONAL: o comitê está construtivo com ações de Fictionland",
+            "page": null,
+            "section": null,
+            "timestamp_start_seconds": 61.5,
+            "timestamp_end_seconds": 70.0,
+            "source_url": "https://example.invalid/fictional-video?t=61"
+          }
+        ]
+      }
+    ],
+    "risks": [
+      {
+        "title": "FICTIONAL risk",
+        "description": "FICTIONAL: inflation surprise in Fictionland.",
+        "region": "Fictionland",
+        "horizon": "not_available",
+        "probability": null,
+        "impact": "not_available",
+        "epistemic_type": "INDIVIDUAL_OPINION",
+        "evidence": [
+          {"segment_id": null, "quote": "FICTIONAL quote about inflation", "page": null, "section": null,
+           "timestamp_start_seconds": null, "timestamp_end_seconds": null, "source_url": null}
+        ]
+      }
+    ],
+    "opportunities": [],
+    "scenarios": [
+      {
+        "scenario_type": "base",
+        "description": "FICTIONAL base scenario.",
+        "assumptions": ["FICTIONAL assumption"],
+        "triggers": [],
+        "probability": null,
+        "horizon": "not_available",
+        "evidence": [
+          {"segment_id": null, "quote": "FICTIONAL base case quote", "page": null, "section": null,
+           "timestamp_start_seconds": 10, "timestamp_end_seconds": 12, "source_url": null}
+        ]
+      }
+    ],
+    "indicators_to_monitor": [
+      {
+        "name": "FICTIONAL CPI",
+        "region": "Fictionland",
+        "reason_to_monitor": "FICTIONAL reason",
+        "trigger_or_threshold": null,
+        "evidence": [
+          {"segment_id": null, "quote": "FICTIONAL CPI quote", "page": null, "section": null,
+           "timestamp_start_seconds": null, "timestamp_end_seconds": null, "source_url": null}
+        ]
+      }
+    ],
+    "not_mentioned": [
+      {"topic": "fixed_income", "region": "Fictionland", "asset_class": "fixed_income", "scope_checked": "FICTIONAL: full transcript"}
+    ],
+    "limitations": ["FICTIONAL TEST FIXTURE — not real content."]
+  },
+  "execution": {
+    "provider": "mock",
+    "model": "mock-deterministic",
+    "prompt_version": "fixture-0",
+    "started_at": "2026-01-01T00:00:00Z",
+    "completed_at": "2026-01-01T00:00:05Z",
+    "temperature": 0,
+    "tokens_input": null,
+    "tokens_output": null
+  }
+}

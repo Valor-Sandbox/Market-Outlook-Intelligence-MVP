@@ -1,0 +1,69 @@
+# Local development stack. Credentials here are local-only defaults, not secrets.
+# Every published port binds to 127.0.0.1 only: nothing is reachable from the local network.
+name: moi
+
+x-api-env: &api-env
+  APP_ENV: ${APP_ENV:-local}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  LOG_FORMAT: ${LOG_FORMAT:-json}
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-moi}:${POSTGRES_PASSWORD:-moi}@postgres:5432/${POSTGRES_DB:-moi}
+  REDIS_URL: redis://redis:6379/0
+  ANALYSIS_SCHEMA_PATH: /app/schemas/analysis-output.schema.json
+  YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+  AI_PROVIDER: ${AI_PROVIDER:-mock}
+  AI_API_KEY: ${AI_API_KEY:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-moi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-moi}
+      POSTGRES_DB: ${POSTGRES_DB:-moi}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-moi} -d ${POSTGRES_DB:-moi}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: { context: ., dockerfile: services/api/Dockerfile }
+    environment: *api-env
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    build: { context: ., dockerfile: services/api/Dockerfile }
+    environment: *api-env
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/api/v1/ready')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build: { context: ., dockerfile: services/api/Dockerfile }
+    environment: *api-env
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+volumes:
+  pgdata:

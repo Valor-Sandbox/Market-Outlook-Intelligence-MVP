@@ -34,7 +34,9 @@ Documentos principais:
 - [Especificação funcional e técnica consolidada](docs/PRODUCT_AND_TECHNICAL_SPECIFICATION.md)
 - [Pipeline inicial do GAAC da XP](docs/GAAC_PIPELINE.md)
 - [Contrato JSON de saída do motor de IA](schemas/analysis-output.schema.json)
-- [Migração inicial do PostgreSQL](database/migrations/001_initial_schema.sql)
+- [Migração inicial do PostgreSQL (draft histórico — não aplicar; ver Alembic)](database/migrations/001_initial_schema.sql)
+- [Diagnóstico e entrega da Fase 0](docs/PHASE0_ASSESSMENT.md)
+- [ADR 0001 — layout e cadeia de migrações](docs/adr/0001-repository-layout-and-migrations.md)
 
 ## Princípios
 
@@ -45,6 +47,37 @@ Documentos principais:
 5. Revisão humana antes de qualquer utilização como posicionamento oficial.
 6. Histórico preservado; análises aprovadas não devem ser sobrescritas.
 
+## Rodando localmente
+
+Pré-requisitos: Docker com Compose **ou** Python 3.12+, [uv](https://docs.astral.sh/uv/), PostgreSQL ≥ 13 e Redis.
+
+```bash
+cp .env.example .env                 # placeholders apenas; nunca commitar .env
+docker compose up -d --build         # postgres, redis, migrate (alembic), api, worker
+curl -s localhost:8000/api/v1/ready  # {"status":"ok", ...}
+# OpenAPI: http://localhost:8000/api/v1/docs
+```
+
+Sem Docker (a partir de `services/api/`):
+
+```bash
+uv sync --frozen
+uv run alembic upgrade head          # usa DATABASE_URL
+uv run uvicorn app.main:app --reload
+uv run celery -A app.workers.celery_app worker --loglevel=INFO
+```
+
+Testes e verificações (o mesmo que o CI roda). O banco de `TEST_DATABASE_URL` precisa existir e o schema `moi` dele é recriado a cada execução:
+
+```bash
+cd services/api
+uv run ruff format --check . && uv run ruff check . && uv run mypy app tests
+uv run alembic check                 # ORM e migrações sem divergência
+uv run pytest
+```
+
+Atalhos equivalentes estão no `Makefile` (`make up`, `make test`, `make check`).
+
 ## Status
 
-Documentação funcional e técnica inicial, contrato JSON v1.0, migração PostgreSQL v1 e especificação do pipeline GAAC. A migração ainda deve ser executada e validada em ambiente PostgreSQL de desenvolvimento antes de homologação/produção.
+Fase 0 (fundação técnica) implementada e testada: API FastAPI com health/readiness, cadeia Alembic canônica com verificação de drift, worker Celery, Docker Compose e CI. Fases 1+ ainda não iniciadas. Detalhes em [IMPLEMENTATION_STATUS](docs/IMPLEMENTATION_STATUS.md).

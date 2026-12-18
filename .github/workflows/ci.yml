@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API — lint, types, migrations, tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/api
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: moi
+          POSTGRES_PASSWORD: moi
+          POSTGRES_DB: moi
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U moi" --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      # CI runs without any live provider credential.
+      DATABASE_URL: postgresql+psycopg://moi:moi@localhost:5432/moi
+      TEST_DATABASE_URL: postgresql+psycopg://moi:moi@localhost:5432/moi_test
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install dependencies (locked)
+        run: uv sync --frozen
+      - name: Format check
+        run: uv run ruff format --check .
+      - name: Lint
+        run: uv run ruff check .
+      - name: Type check
+        run: uv run mypy app tests
+      - name: Create test database
+        run: PGPASSWORD=moi psql -h localhost -U moi -d moi -c "CREATE DATABASE moi_test"
+      - name: Migrate clean database to head
+        run: uv run alembic upgrade head
+      - name: Migration drift check (ORM vs migrations)
+        run: uv run alembic check
+      - name: Tests
+        run: uv run pytest
