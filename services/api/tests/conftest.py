@@ -71,3 +71,47 @@ def client(migrated_db: Engine) -> Iterator[object]:
     with TestClient(create_app(), raise_server_exceptions=False) as c:
         yield c
     clear_caches()
+
+
+# --- Phase 1 helpers --------------------------------------------------------------------
+
+DOMAIN_TABLES = (
+    "audit_events", "content_items", "source_sync_logs", "sources", "institutions",
+    "api_tokens", "user_roles", "users",
+)  # fmt: skip
+
+
+@pytest.fixture
+def clean_db(migrated_db: Engine) -> Engine:
+    with migrated_db.begin() as conn:
+        conn.execute(text("TRUNCATE " + ", ".join(f"moi.{t}" for t in DOMAIN_TABLES) + " CASCADE"))
+    return migrated_db
+
+
+@pytest.fixture
+def db_session(clean_db: Engine) -> Iterator[object]:
+    clear_caches()
+    session = get_sessionmaker()()
+    yield session
+    session.close()
+
+
+@pytest.fixture
+def auth_headers(db_session: object) -> object:
+    """Factory: auth_headers("administrator") -> {"Authorization": "Bearer moi_..."}."""
+    from app.services.users import create_user, issue_token
+
+    def make(*roles: str, email: str | None = None) -> dict[str, str]:
+        import uuid as _uuid
+
+        user = create_user(
+            db_session,  # type: ignore[arg-type]
+            email=email or f"{'-'.join(roles)}-{_uuid.uuid4().hex[:8]}@example.invalid",
+            display_name="FICTIONAL TEST USER",
+            roles=list(roles),
+        )
+        token = issue_token(db_session, user=user, name="test")  # type: ignore[arg-type]
+        db_session.commit()  # type: ignore[attr-defined]
+        return {"Authorization": f"Bearer {token}"}
+
+    return make

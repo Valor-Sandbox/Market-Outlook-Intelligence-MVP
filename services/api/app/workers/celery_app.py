@@ -1,13 +1,13 @@
 """Celery application (Redis broker). Jobs are idempotent and retried with bounded backoff.
 
-Phase 0 ships only the worker foundation and a diagnostic task; source sync,
-transcription and analysis jobs arrive in later phases.
+Phase 1 adds source sync jobs (app.workers.tasks) and a daily beat schedule.
 """
 
 import logging
 from typing import Any
 
 from celery import Celery
+from celery.schedules import crontab
 from celery.signals import task_postrun, task_prerun
 
 from app.core.config import get_settings
@@ -28,6 +28,13 @@ celery_app.conf.update(
     result_serializer="json",
     accept_content=["json"],
     worker_hijack_root_logger=False,
+    imports=("app.workers.tasks",),
+    beat_schedule={
+        "daily-source-sync": {
+            "task": "moi.sources.sync_all_active",
+            "schedule": crontab(minute=0, hour=_settings.scheduled_sync_hour_utc),
+        }
+    },
 )
 
 logger = logging.getLogger("app.worker")

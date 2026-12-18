@@ -12,6 +12,8 @@ x-api-env: &api-env
   YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
   AI_PROVIDER: ${AI_PROVIDER:-mock}
   AI_API_KEY: ${AI_API_KEY:-}
+  SYNC_EXECUTION_MODE: ${SYNC_EXECUTION_MODE:-celery}
+  SCHEDULED_SYNC_HOUR_UTC: ${SCHEDULED_SYNC_HOUR_UTC:-10}
 
 services:
   postgres:
@@ -61,6 +63,15 @@ services:
     build: { context: ., dockerfile: services/api/Dockerfile }
     environment: *api-env
     command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  beat:
+    build: { context: ., dockerfile: services/api/Dockerfile }
+    environment: *api-env
+    # Daily sync of active sources (SCHEDULED_SYNC_HOUR_UTC, default 10 UTC = 07:00 São Paulo).
+    command: ["celery", "-A", "app.workers.celery_app", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }

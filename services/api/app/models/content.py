@@ -47,6 +47,8 @@ class ContentItem(Base):
         CheckConstraint(in_list("review_status", CONTENT_REVIEW_STATUSES), name="review_status"),
         CheckConstraint(in_list("relevance_status", RELEVANCE_STATUSES), name="relevance_status"),
         UniqueConstraint("source_id", "external_id"),
+        # P3 (approved 2026-12-18): the same canonical URL cannot be registered twice per source.
+        UniqueConstraint("source_id", "canonical_url"),
         Index(
             "uq_content_source_hash",
             "source_id",
@@ -85,9 +87,21 @@ class ContentItem(Base):
     relevance_status: Mapped[str] = mapped_column(
         String(20), nullable=False, server_default=sql_text("'unclassified'")
     )
+    # P1 (approved 2026-12-18): explainable, versioned relevance classification.
+    relevance_reason: Mapped[str | None] = mapped_column(Text)
+    relevance_signals: Mapped[list[Any]] = mapped_column(
+        JSONB, nullable=False, server_default=sql_text("'[]'")
+    )
+    classifier_version: Mapped[str | None] = mapped_column(String(80))
+    classified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # P3 (approved 2026-12-18): first-capture payload is immutable; ``metadata`` holds the latest seen.
+    original_metadata: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=sql_text("'{}'")
+    )
     metadata_: Mapped[dict[str, Any]] = mapped_column(
         "metadata", JSONB, nullable=False, server_default=sql_text("'{}'")
     )
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created_at()
     updated_at: Mapped[datetime] = updated_at()
 
