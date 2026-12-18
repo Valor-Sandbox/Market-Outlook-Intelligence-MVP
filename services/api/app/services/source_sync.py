@@ -7,6 +7,14 @@
 * Each item is processed in its own savepoint: one failure never aborts the sync.
 * Only relevant items move to ``captured``; uncertain/irrelevant stay ``discovered``
   (metadata only — nothing is transcribed or analysed).
+* Concurrency: at most one sync runs per source. The ``running`` sync log is an atomic lease
+  (partial unique index ``uq_source_sync_logs_one_running``), committed before the HTTP call, so
+  no database transaction stays open while the feed is fetched. A second sync for the same source
+  is rejected with ``SyncAlreadyRunning`` (API: 409; worker: no retry). A lease older than
+  ``SYNC_LEASE_TIMEOUT_SECONDS`` is treated as abandoned and closed as ``failed``.
+* Defence in depth: if an insert still loses a race on the unique keys, the item is re-read and
+  handled as an existing item (updated/unchanged), not counted as failed. Other database
+  errors are not masked.
 """
 
 import json
@@ -15,10 +23,11 @@ import uuid
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.connectors.youtube_feed import (
@@ -28,19 +37,43 @@ from app.connectors.youtube_feed import (
     DiscoveredVideo,
     YouTubeFeedClient,
 )
+from app.core.config import get_settings
 from app.models.content import ContentItem
 from app.models.registry import Source, SourceSyncLog
 from app.services import audit
 from app.services.gaac_classifier import classify
 
-__all__ = ["SourceNotSyncable", "classify", "run_sync"]
+__all__ = ["SourceNotSyncable", "SyncAlreadyRunning", "classify", "run_sync"]
 
 logger = logging.getLogger(__name__)
 MAX_RECORDED_ISSUES = 50
 
 
+UNIQUE_VIOLATION = "23505"
+LEASE_INDEX = "uq_source_sync_logs_one_running"
+
+
 class SourceNotSyncable(Exception):
     pass
+
+
+class SyncAlreadyRunning(Exception):
+    """Another sync of the same source holds the lease. Callers reject (API 409) or skip."""
+
+    def __init__(self, source_id: uuid.UUID, running_log_id: uuid.UUID | None) -> None:
+        super().__init__("A sync of this source is already running")
+        self.source_id = source_id
+        self.running_log_id = running_log_id
+
+
+def _is_unique_violation(exc: IntegrityError, constraint: str | None = None) -> bool:
+    orig = exc.orig
+    if getattr(orig, "sqlstate", None) != UNIQUE_VIOLATION:
+        return False
+    if constraint is None:
+        return True
+    diag = getattr(orig, "diag", None)
+    return getattr(diag, "constraint_name", None) == constraint
 
 
 @dataclass
@@ -70,6 +103,12 @@ def _stable(payload: Mapping[str, Any] | None) -> str:
     return json.dumps(payload or {}, sort_keys=True, ensure_ascii=False, default=str)
 
 
+def _find_existing(db: Session, source: Source, video_id: str) -> ContentItem | None:
+    return db.execute(
+        select(ContentItem).where(ContentItem.source_id == source.id, ContentItem.external_id == video_id)
+    ).scalar_one_or_none()
+
+
 def _ingest_one(
     db: Session, source: Source, video: DiscoveredVideo, now: datetime, relevance: Counter[str]
 ) -> tuple[str, str | None]:
@@ -82,11 +121,7 @@ def _ingest_one(
         return "skipped", "entry belongs to a different channel"
 
     raw: dict[str, Any] = dict(video.raw)
-    existing = db.execute(
-        select(ContentItem).where(
-            ContentItem.source_id == source.id, ContentItem.external_id == video.video_id
-        )
-    ).scalar_one_or_none()
+    existing = _find_existing(db, source, video.video_id)
 
     if existing is not None:
         existing.last_seen_at = now
@@ -99,7 +134,6 @@ def _ingest_one(
         return "unchanged", None
 
     result = classify(video.title, video.description, _committee_members(source))
-    relevance[result.status] += 1
     item = ContentItem(
         source_id=source.id,
         external_id=video.video_id,
@@ -123,7 +157,77 @@ def _ingest_one(
     )
     db.add(item)
     db.flush()
+    relevance[result.status] += 1
     return "new", None
+
+
+def _ingest_with_race_retry(
+    db: Session, source: Source, video: DiscoveredVideo, now: datetime, relevance: Counter[str]
+) -> tuple[str, str | None]:
+    """Ingest in a savepoint. If the insert loses a race on a unique key (another transaction
+    inserted the same video after our lookup), roll the savepoint back and handle the item once
+    more as an existing one. Any other error propagates and is counted as failed."""
+    try:
+        with db.begin_nested():
+            return _ingest_one(db, source, video, now, relevance)
+    except IntegrityError as exc:
+        if not _is_unique_violation(exc):
+            raise
+        logger.info("concurrent insert detected; re-reading item", extra={"video_id": video.video_id})
+    with db.begin_nested():
+        outcome, note = _ingest_one(db, source, video, now, relevance)
+    if outcome == "unchanged":
+        note = note or "already inserted by a concurrent sync"
+    return outcome, note
+
+
+def _acquire_lease(db: Session, source: Source, triggered_by: uuid.UUID | None) -> SourceSyncLog:
+    """Atomically take the per-source lease by committing a 'running' sync log.
+
+    Closes an abandoned lease first (older than SYNC_LEASE_TIMEOUT_SECONDS). Raises
+    SyncAlreadyRunning if a live lease exists. Commits, so no transaction is left open."""
+    now = _utcnow()
+    cutoff = now - timedelta(seconds=get_settings().sync_lease_timeout_seconds)
+    expired = (
+        db.execute(
+            update(SourceSyncLog)
+            .where(
+                SourceSyncLog.source_id == source.id,
+                SourceSyncLog.status == "running",
+                SourceSyncLog.started_at < cutoff,
+            )
+            .values(
+                status="failed",
+                error_code="stale_sync_lease",
+                error_message="Sync lease expired (abandoned run); closed by a later sync",
+                completed_at=now,
+            )
+            .returning(SourceSyncLog.id)
+        )
+        .scalars()
+        .all()
+    )
+    if expired:
+        logger.warning(
+            "closed abandoned sync lease",
+            extra={"source_id": str(source.id), "sync_log_ids": [str(i) for i in expired]},
+        )
+    log = SourceSyncLog(source_id=source.id, status="running", triggered_by=triggered_by)
+    db.add(log)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if not _is_unique_violation(exc, LEASE_INDEX):
+            raise
+        running = db.scalars(
+            select(SourceSyncLog.id).where(
+                SourceSyncLog.source_id == source.id, SourceSyncLog.status == "running"
+            )
+        ).first()
+        logger.info("sync already running", extra={"source_id": str(source.id)})
+        raise SyncAlreadyRunning(source.id, running) from exc
+    return log
 
 
 def run_sync(
@@ -142,16 +246,15 @@ def run_sync(
     if source.source_type != "youtube" or not CHANNEL_ID_RE.match(source.external_source_id or ""):
         raise SourceNotSyncable("Only YouTube sources with a valid channel id can be synced")
 
-    log = SourceSyncLog(source_id=source.id, status="running", triggered_by=triggered_by)
-    db.add(log)
-    db.commit()
+    log = _acquire_lease(db, source, triggered_by)
+    channel_id = source.external_source_id or ""  # read before the HTTP call; no open transaction
 
     now = _utcnow()
     tally = _Tally()
     relevance: Counter[str] = Counter()
     issues: list[dict[str, str]] = []
     try:
-        videos = client.fetch_channel_videos(source.external_source_id or "")
+        videos = client.fetch_channel_videos(channel_id)
     except ConnectorError as exc:
         log.status = "failed"
         log.error_code = exc.code
@@ -166,8 +269,7 @@ def run_sync(
     for video in videos:
         tally.discovered += 1
         try:
-            with db.begin_nested():
-                outcome, note = _ingest_one(db, source, video, now, relevance)
+            outcome, note = _ingest_with_race_retry(db, source, video, now, relevance)
         except Exception as exc:
             tally.failed += 1
             logger.exception("item ingestion failed", extra={"video_id": video.video_id})

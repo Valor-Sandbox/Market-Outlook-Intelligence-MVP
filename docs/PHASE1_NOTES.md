@@ -45,6 +45,40 @@ Tests: `test_canonical_url_is_derived_from_video_id_only`,
   metadata only. They are kept so that classifications can be audited and triaged, and nothing further
   is processed for them.
 
+
+### Concurrent syncs of the same source (Phase 1 review)
+The daily scheduler and a manual sync can target the same source at the same time.
+- **Behaviour: reject.** At most one sync runs per source. A second request is **rejected**, not
+  queued and not merged into the running one: the running sync already covers the same feed
+  window, and the next scheduled or manual run picks up anything newer.
+  - API (`POST /sources/{id}/sync`, inline mode): `409 conflict`, message names the running sync log.
+  - Worker (`moi.sources.sync`, celery mode, also used by the scheduler): returns
+    `{"status": "already_running", "running_sync_log_id": …}`; no retry, no sync log written.
+  - The rejected attempt leaves no `source_sync_logs` row.
+- **Mechanism: lease.** The `running` sync log is the lease. Migration `0003` adds the partial
+  unique index `uq_source_sync_logs_one_running` on `source_sync_logs(source_id) WHERE status =
+  'running'`, so taking the lease is a single atomic INSERT. The lease is committed **before** the
+  HTTP call, so no database transaction is open while the feed is fetched (verified by a test that
+  checks `pg_stat_activity` for `idle in transaction` during the fetch). The lease ends when the run
+  ends as `success`, `partial` or `failed`.
+- **Abandoned leases.** A `running` log older than `SYNC_LEASE_TIMEOUT_SECONDS` (default 900 s; a
+  sync normally takes seconds, HTTP timeout 15 s) is closed as `failed` / `stale_sync_lease` by the
+  next sync, which then proceeds. Migration `0003` closes any pre-existing duplicate `running` rows.
+- **Defence in depth.** If an insert still loses a race on `(source_id, external_id)` or
+  `(source_id, canonical_url)` (SQLSTATE 23505), the savepoint is rolled back and the item is
+  handled once more as existing (updated/unchanged; note "already inserted by a concurrent sync"),
+  not counted as failed. Any other database error, including other integrity errors, is still
+  counted as *failed*.
+- Tests (`tests/test_sync_concurrency.py`, real PostgreSQL, threads, separate connections):
+  - one sync holds the lease, a concurrent one is rejected; counters 4/3/0/1/0, then a later run
+    4/0/0/4/0, 3 rows, no duplicates;
+  - two syncs started simultaneously behind a barrier → exactly one `success`, one rejected;
+  - no open transaction during the feed call;
+  - abandoned lease expires; live lease is respected;
+  - insert race → `success`, 4/2/0/2/0, no failure, no duplicates;
+  - other `IntegrityError` → counted as failed (`partial`);
+  - API 409 and worker `already_running` when a sync is running.
+
 ## GAAC classifier `gaac-rules-1.2`
 These rules implement GAAC_PIPELINE §3. Text is compared case- and accent-insensitively.
 - **Strong** (title or description): `GAAC` (as a whole word), "Global Asset Allocation Committee",

@@ -29,6 +29,8 @@
 
 ## Phase 1 — source registry and GAAC discovery (branch `claude/phase1-source-registry`, under review)
 Details: [PHASE1_NOTES.md](PHASE1_NOTES.md), [channel investigation](sources/XP_GAAC_CHANNEL_INVESTIGATION.md).
+- [x] Migration `0003`: per-source sync lease (partial unique index: one `running` sync per source).
+- [x] Concurrent syncs of the same source are serialised: the second is rejected (API 409 / worker `already_running`), lease committed before the HTTP call, abandoned leases expire, insert races resolved as existing items; threaded regression tests on real PostgreSQL.
 - [x] Migration `0002`: approved P1 (classification reason/signals/version/date), P2 (updated/skipped/failed counters), P3 (immutable first capture, last_seen_at, unique canonical URL per source); `api_tokens`.
 - [x] Institution/Source API; create/edit/activate/deactivate restricted to administrators in the backend and audited.
 - [x] YouTube discovery through the public channel feed (no key, no cost), behind an adapter; safe XML parsing (defusedxml); transient vs permanent errors.
@@ -39,7 +41,7 @@ Details: [PHASE1_NOTES.md](PHASE1_NOTES.md), [channel investigation](sources/XP_
 - [x] Sync counters account for every feed entry, including entries with no `yt:videoId` element (discovered + skipped, reason "missing video id") or an invalid id ("invalid video id"); aggregate test checks discovered = new + updated + skipped + failed.
 - [x] Token operational-security rules and "not ready for public exposure" documented (PHASE1_NOTES).
 - [x] Feed-window operation documented: ~15 entries (~10 days), daily sync required, no automatic backfill; manual URL registration is a proposal only, not implemented.
-- [x] Tests with fixtures/mocks only: 163 passing (no live YouTube access in CI).
+- [x] Tests with fixtures/mocks only: 171 passing (no live YouTube access in CI).
 - [x] Docker stack verified end-to-end with a locally served FICTIONAL feed (classifier 1.0; the fixture entries classify the same under 1.2): 4 discovered → 3 new (1 relevant, 1 uncertain, 1 irrelevant), 1 skipped; re-run → 0 new; triage list shows the uncertain item. This proves pipeline logic only, not a real sync.
 - [x] **Live validation of the real XP feed — PASSED (2026-12-18T18:16Z, real call, no mocks)** after the PO allowed www.youtube.com in the cloud environment: HTTP 200, 15 entries, `cl-REGQonsU` "Comitê de Alocação Global | Dezembro 2026" found and classified `relevant` (gaac-rules-1.2), other 14 irrelevant; persisted to a local dev DB; sync 1 = 15 new, sync 2 = 0 new / 0 updated / 15 skipped / 0 failed; 15 rows, no duplicates. Evidence: [docs/evidence/phase1_live_xp_feed_2026-12-18.json](evidence/phase1_live_xp_feed_2026-12-18.json), PHASE1_NOTES. An earlier attempt at 17:55Z failed at the egress proxy (403) and was reported as failed.
 - [x] Live-check tool `app/tools/live_feed_check.py` (opt-in, never in CI) with mocked-transport tests.
@@ -69,4 +71,4 @@ Details: [PHASE1_NOTES.md](PHASE1_NOTES.md), [channel investigation](sources/XP_
 ## Current next action
 Independent re-review of the Phase 1 PR after the review adjustments (missing videoId counters,
 incidental-mention rules 1.1/1.2, full-payload metadata updates, token operational security,
-feed-window operation). Real validation of the public XP feed passed on 2026-12-18 (see Phase 1).
+feed-window operation, concurrent-sync protection). Real validation of the public XP feed passed on 2026-12-18 (see Phase 1).

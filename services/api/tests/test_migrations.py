@@ -56,7 +56,7 @@ def test_database_is_created_from_zero_by_migrations(migrated_db: Engine) -> Non
         roles = conn.execute(text("SELECT name FROM moi.roles ORDER BY name")).scalars().all()
         rev = conn.execute(text("SELECT version_num FROM moi.alembic_version")).scalar_one()
     assert roles == ["administrator", "committee_member", "reviewer"]
-    assert rev == "0002"
+    assert rev == "0003"
 
 
 def test_orm_models_match_migrations_no_drift(migrated_db: Engine) -> None:

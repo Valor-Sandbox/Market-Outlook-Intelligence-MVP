@@ -9,7 +9,7 @@ from app.api.deps import get_feed_client
 from app.connectors.youtube_feed import TransientConnectorError
 from app.db.session import get_sessionmaker
 from app.models.registry import Source
-from app.services.source_sync import SourceNotSyncable, run_sync
+from app.services.source_sync import SourceNotSyncable, SyncAlreadyRunning, run_sync
 from app.workers.celery_app import celery_app
 
 logger = logging.getLogger(__name__)
@@ -32,6 +32,14 @@ def sync_source_task(source_id: str, triggered_by: str | None = None) -> dict[st
         except SourceNotSyncable as exc:
             logger.warning("source not syncable", extra={"source_id": source_id, "reason": str(exc)})
             return {"source_id": source_id, "status": "not_syncable", "reason": str(exc)}
+        except SyncAlreadyRunning as exc:
+            # Rejected, not queued or retried: the running sync covers the same feed window.
+            logger.info("sync already running; skipped", extra={"source_id": source_id})
+            return {
+                "source_id": source_id,
+                "status": "already_running",
+                "running_sync_log_id": str(exc.running_log_id) if exc.running_log_id else None,
+            }
         return {"source_id": source_id, "sync_log_id": str(log.id), "status": log.status}
 
 

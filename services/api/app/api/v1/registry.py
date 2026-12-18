@@ -25,7 +25,7 @@ from app.schemas.registry import (
     SyncRunOut,
 )
 from app.services import audit
-from app.services.source_sync import SourceNotSyncable, run_sync
+from app.services.source_sync import SourceNotSyncable, SyncAlreadyRunning, run_sync
 
 router = APIRouter(tags=["institutions & sources"])
 
@@ -174,7 +174,10 @@ def update_source(source_id: uuid.UUID, body: SourceUpdate, db: DbSession, admin
 @router.post(
     "/sources/{source_id}/sync",
     response_model=SyncRunOut | SyncAccepted,
-    responses={202: {"model": SyncAccepted}, 409: {"description": "Source inactive or not syncable"}},
+    responses={
+        202: {"model": SyncAccepted},
+        409: {"description": "Source inactive, not syncable, or a sync of it is already running"},
+    },
 )
 def sync_source(
     source_id: uuid.UUID, db: DbSession, admin: Administrator, client: FeedClient, response: Response
@@ -192,6 +195,11 @@ def sync_source(
         log = run_sync(db, src.id, client, triggered_by=admin.id)
     except SourceNotSyncable as exc:
         raise _conflict(str(exc)) from exc
+    except SyncAlreadyRunning as exc:
+        raise _conflict(
+            f"A sync of this source is already running (sync log {exc.running_log_id}); "
+            "wait for it to finish and check /api/v1/sync-runs"
+        ) from exc
     except ConnectorError:
         # The failure is recorded in a sync log; return that log instead of a 5xx.
         db.rollback()

@@ -10,6 +10,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     SmallInteger,
     String,
@@ -78,6 +79,13 @@ class SourceSyncLog(Base):
         CheckConstraint("items_updated >= 0", name="items_updated"),
         CheckConstraint("items_skipped >= 0", name="items_skipped"),
         CheckConstraint("items_failed >= 0", name="items_failed"),
+        # Per-source sync lease (Phase 1 review): at most one running sync per source.
+        Index(
+            "uq_source_sync_logs_one_running",
+            "source_id",
+            unique=True,
+            postgresql_where=text("status = 'running'"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
