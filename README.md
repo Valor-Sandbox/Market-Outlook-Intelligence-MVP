@@ -21,6 +21,9 @@ O MVP prioriza o **GAAC (Global Asset Allocation Committee) da XP**. A arquitetu
 - [Framework de extração por IA](docs/AI_EXTRACTION_FRAMEWORK.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Especificação funcional e técnica consolidada](docs/PRODUCT_AND_TECHNICAL_SPECIFICATION.md)
+- [Pipeline inicial do GAAC da XP](docs/GAAC_PIPELINE.md)
+- [Contrato JSON de saída do motor de IA](schemas/analysis-output.schema.json)
+- [Migração inicial do PostgreSQL](database/migrations/001_initial_schema.sql)
 
 ## Princípios
 
@@ -33,4 +36,4 @@ O MVP prioriza o **GAAC (Global Asset Allocation Committee) da XP**. A arquitetu
 
 ## Status
 
-Documentação de produto e requisitos iniciais. O desenho técnico deve ser validado e evoluído durante a implementação do MVP.
+Documentação funcional e técnica inicial, contrato JSON v1.0, migração PostgreSQL v1 e especificação do pipeline GAAC. A migração ainda deve ser executada e validada em ambiente PostgreSQL de desenvolvimento antes de homologação/produção.
