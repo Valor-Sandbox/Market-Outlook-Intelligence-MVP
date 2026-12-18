@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://valor-sandbox.github.io/market-outlook-intelligence/schemas/analysis-output-1.0.schema.json",
+  "title": "Market Outlook Intelligence Analysis Output",
+  "description": "Contrato canônico de saída do motor de IA. Preserva atribuição, evidências, proveniência e ausência de cobertura.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "content_id", "analysis"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "content_id": { "type": "string", "format": "uuid" },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "content_summary", "views", "risks", "opportunities", "scenarios", "indicators_to_monitor", "not_mentioned", "limitations"],
+      "properties": {
+        "status": { "enum": ["completed", "partial", "insufficient_source"] },
+        "content_summary": { "type": ["string", "null"], "maxLength": 12000 },
+        "executive_summary": { "type": ["string", "null"], "maxLength": 12000 },
+        "views": { "type": "array", "items": { "$ref": "#/$defs/view" } },
+        "risks": { "type": "array", "items": { "$ref": "#/$defs/riskOpportunity" } },
+        "opportunities": { "type": "array", "items": { "$ref": "#/$defs/riskOpportunity" } },
+        "scenarios": { "type": "array", "items": { "$ref": "#/$defs/scenario" } },
+        "indicators_to_monitor": { "type": "array", "items": { "$ref": "#/$defs/indicator" } },
+        "not_mentioned": { "type": "array", "items": { "$ref": "#/$defs/notMentioned" } },
+        "limitations": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 2000 } }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "prompt_version", "started_at", "completed_at"],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "prompt_version": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "started_at": { "type": "string", "format": "date-time" },
+        "completed_at": { "type": "string", "format": "date-time" },
+        "temperature": { "type": ["number", "null"], "minimum": 0, "maximum": 2 },
+        "tokens_input": { "type": ["integer", "null"], "minimum": 0 },
+        "tokens_output": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "original_value", "normalization_method", "notes"],
+      "properties": {
+        "status": { "enum": ["explicit", "normalized", "inferred", "not_available"] },
+        "original_value": { "type": ["string", "number", "boolean", "null"] },
+        "normalization_method": { "type": ["string", "null"], "maxLength": 1000 },
+        "notes": { "type": ["string", "null"], "maxLength": 2000 }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["segment_id", "quote", "page", "section", "timestamp_start_seconds", "timestamp_end_seconds", "source_url"],
+      "properties": {
+        "segment_id": { "type": ["string", "null"], "format": "uuid" },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "page": { "type": ["integer", "null"], "minimum": 1 },
+        "section": { "type": ["string", "null"], "maxLength": 500 },
+        "timestamp_start_seconds": { "type": ["number", "null"], "minimum": 0 },
+        "timestamp_end_seconds": { "type": ["number", "null"], "minimum": 0 },
+        "source_url": { "type": ["string", "null"], "format": "uri" }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topic", "region", "asset_class", "asset_subclass", "instrument_or_market", "epistemic_type", "direction", "conviction", "horizon", "original_expression", "normalized_statement", "provenance", "extraction_confidence", "attribution", "evidence"],
+      "properties": {
+        "topic": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "region": { "type": ["string", "null"], "maxLength": 80 },
+        "asset_class": { "type": ["string", "null"], "maxLength": 80 },
+        "asset_subclass": { "type": ["string", "null"], "maxLength": 100 },
+        "instrument_or_market": { "type": ["string", "null"], "maxLength": 200 },
+        "epistemic_type": { "enum": ["FACT_OR_OBSERVATION", "MARKET_EXPECTATION", "INDIVIDUAL_OPINION", "COMMITTEE_CONSENSUS", "FORMAL_DECISION", "RECOMMENDATION", "SYSTEM_INFERENCE"] },
+        "direction": { "enum": ["very_negative", "negative", "neutral", "positive", "very_positive", "not_available"] },
+        "conviction": { "enum": ["low", "moderate", "high", "not_available"] },
+        "horizon": { "enum": ["short_term", "medium_term", "long_term", "not_available"] },
+        "original_expression": { "type": ["string", "null"], "maxLength": 4000 },
+        "normalized_statement": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["direction", "conviction", "horizon"],
+          "properties": {
+            "direction": { "$ref": "#/$defs/provenance" },
+            "conviction": { "$ref": "#/$defs/provenance" },
+            "horizon": { "$ref": "#/$defs/provenance" }
+          }
+        },
+        "extraction_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "attribution": { "type": ["string", "null"], "maxLength": 300 },
+        "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } }
+      }
+    },
+    "riskOpportunity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "description", "region", "horizon", "probability", "impact", "epistemic_type", "evidence"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "region": { "type": ["string", "null"], "maxLength": 80 },
+        "horizon": { "enum": ["short_term", "medium_term", "long_term", "not_available"] },
+        "probability": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "impact": { "enum": ["low", "moderate", "high", "not_available"] },
+        "epistemic_type": { "enum": ["FACT_OR_OBSERVATION", "MARKET_EXPECTATION", "INDIVIDUAL_OPINION", "COMMITTEE_CONSENSUS", "FORMAL_DECISION", "RECOMMENDATION", "SYSTEM_INFERENCE"] },
+        "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scenario_type", "description", "assumptions", "triggers", "probability", "horizon", "evidence"],
+      "properties": {
+        "scenario_type": { "enum": ["base", "upside", "downside", "tail", "other"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "assumptions": { "type": "array", "items": { "type": "string", "maxLength": 1000 } },
+        "triggers": { "type": "array", "items": { "type": "string", "maxLength": 1000 } },
+        "probability": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "horizon": { "enum": ["short_term", "medium_term", "long_term", "not_available"] },
+        "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } }
+      }
+    },
+    "indicator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "region", "reason_to_monitor", "trigger_or_threshold", "evidence"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "region": { "type": ["string", "null"], "maxLength": 80 },
+        "reason_to_monitor": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "trigger_or_threshold": { "type": ["string", "null"], "maxLength": 1000 },
+        "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } }
+      }
+    },
+    "notMentioned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topic", "region", "asset_class", "scope_checked"],
+      "properties": {
+        "topic": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "region": { "type": ["string", "null"], "maxLength": 80 },
+        "asset_class": { "type": ["string", "null"], "maxLength": 80 },
+        "scope_checked": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    }
+  }
+}
