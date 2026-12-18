@@ -37,3 +37,13 @@ def test_schema_path_points_to_repository_contract() -> None:
     assert Settings(_env_file=None).analysis_schema_path == Path(
         REPO_ROOT / "schemas" / "analysis-output.schema.json"
     )
+
+
+def test_compose_publishes_ports_on_loopback_only() -> None:
+    compose = (REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    mappings = re.findall(r"ports:\s*\[([^\]]*)\]", compose)
+    mappings += re.findall(r"^\s*-\s*[\"']?(\d[^\s\"']*:\d+)", compose, flags=re.MULTILINE)
+    assert mappings, "expected published ports in docker-compose.yml"
+    for group in mappings:
+        for mapping in re.findall(r"[\"']([^\"']+)[\"']", group) or [group]:
+            assert mapping.startswith("127.0.0.1:"), f"port mapping {mapping!r} must bind to 127.0.0.1"

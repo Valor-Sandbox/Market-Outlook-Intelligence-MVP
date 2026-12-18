@@ -60,7 +60,7 @@ def test_unhandled_error_hides_internals_and_keeps_request_id() -> None:
 
 def test_json_log_includes_request_id_and_redacts_secrets() -> None:
     record = logging.LogRecord("t", logging.INFO, __file__, 1, "hello", (), None)
-    record.api_key = "sk-should-not-appear"
+    record.api_key = "sk-should-not-appear-FICTIONAL"
     record.Authorization = "Bearer xyz"
     record.items_new = 3
     token = request_id_var.set("rid-log")
@@ -73,4 +73,4 @@ def test_json_log_includes_request_id_and_redacts_secrets() -> None:
     assert out["api_key"] == "[REDACTED]"
     assert out["Authorization"] == "[REDACTED]"
     assert out["items_new"] == 3
-    assert "sk-should-not-appear" not in json.dumps(out)
+    assert "sk-should-not-appear-FICTIONAL" not in json.dumps(out)

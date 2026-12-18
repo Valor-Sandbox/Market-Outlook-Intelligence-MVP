@@ -1,4 +1,5 @@
 # Local development stack. Credentials here are local-only defaults, not secrets.
+# Every published port binds to 127.0.0.1 only: nothing is reachable from the local network.
 name: moi
 
 x-api-env: &api-env
@@ -19,7 +20,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-moi}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-moi}
       POSTGRES_DB: ${POSTGRES_DB:-moi}
-    ports: ["5432:5432"]
+    ports: ["127.0.0.1:5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-moi} -d ${POSTGRES_DB:-moi}"]
@@ -29,7 +30,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    ports: ["6379:6379"]
+    ports: ["127.0.0.1:6379:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -46,7 +47,7 @@ services:
   api:
     build: { context: ., dockerfile: services/api/Dockerfile }
     environment: *api-env
-    ports: ["8000:8000"]
+    ports: ["127.0.0.1:8000:8000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }

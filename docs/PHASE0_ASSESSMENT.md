@@ -80,6 +80,13 @@ Ver `docs/adr/0001-repository-layout-and-migrations.md`.
 | Testes de migração detectam drift | ✅ | `alembic check` sem diferenças; teste adiciona coluna fora do ORM e confirma que o drift é detectado |
 | Schema reconciliado com ORM e JSON Schema | ✅ | Comparação coluna a coluna entre o banco do draft e o do Alembic: mesmas 30 tabelas, colunas, tipos, defaults e CHECKs; diferenças só nas correções técnicas da §2.1 |
 
+## 4.1 Correções da revisão independente (2026-12-18)
+
+| Bloqueador | Correção | Evidência |
+|---|---|---|
+| Portas do Compose expostas em todas as interfaces | `127.0.0.1:5432`, `127.0.0.1:6379`, `127.0.0.1:8000` | `docker compose ps` mostra `127.0.0.1:…->…`; `/ready` responde em localhost e não responde pelo IP de rede do host; `test_compose_publishes_ports_on_loopback_only` |
+| Mensagens e exceções logadas sem sanitização | `sanitize_text` aplicado à mensagem, à exceção/traceback, à stack, a todo valor string de `extra` (inclusive aninhado) e ao formato console; remove só a parte secreta (Bearer/Basic, tokens `moi_`, chaves `sk-`/`AIza`, `user:senha@` em URLs/DSNs, `chave=valor` sensível) | `tests/test_log_sanitization.py` (16 testes, inclusive uma requisição real que falha com credenciais na exceção: o log mantém request ID, classe e traceback e não contém nenhum segredo) |
+
 ## 5. Comandos exatos
 
 ```bash
@@ -98,7 +105,7 @@ uv run uvicorn app.main:app --reload
 uv run ruff format --check . && uv run ruff check . && uv run mypy app tests && uv run alembic check && uv run pytest
 ```
 
-Resultado nesta máquina: `ruff format --check` ok (37 arquivos), `ruff check` ok, `mypy --strict` ok (35 arquivos), `alembic check` "No new upgrade operations detected", `pytest` **48 passed**.
+Resultado nesta máquina (após as correções da revisão): `ruff format --check` ok (38 arquivos), `ruff check` ok, `mypy --strict` ok (36 arquivos), `alembic upgrade head` em banco vazio, `alembic check` "No new upgrade operations detected", `pytest` **64 passed**.
 
 Problemas reais encontrados ao subir a stack e já corrigidos: o transporte Redis do Celery/kombu importa `packaging` sem declará-lo (o worker caía no boot); a reflexão do Alembic perdia o schema quando o usuário do banco tem o mesmo nome do schema (`$user` no `search_path`), gerando falso drift.
 
