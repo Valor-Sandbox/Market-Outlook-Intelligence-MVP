@@ -129,6 +129,30 @@ CREATE TABLE scenarios (
  horizon VARCHAR(20) NOT NULL CHECK (horizon IN ('short_term','medium_term','long_term','not_available')),
  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE TABLE risk_opportunity_evidences (
+ risk_opportunity_id UUID NOT NULL REFERENCES risks_opportunities(id) ON DELETE RESTRICT,
+ evidence_id UUID NOT NULL REFERENCES evidences(id) ON DELETE RESTRICT,
+ PRIMARY KEY (risk_opportunity_id, evidence_id)
+);
+CREATE TABLE scenario_evidences (
+ scenario_id UUID NOT NULL REFERENCES scenarios(id) ON DELETE RESTRICT,
+ evidence_id UUID NOT NULL REFERENCES evidences(id) ON DELETE RESTRICT,
+ PRIMARY KEY (scenario_id, evidence_id)
+);
+CREATE TABLE indicator_mentions (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ analysis_run_id UUID NOT NULL REFERENCES analysis_runs(id) ON DELETE RESTRICT,
+ indicator_name VARCHAR(200) NOT NULL,
+ region VARCHAR(80),
+ reason_to_monitor TEXT NOT NULL,
+ trigger_or_threshold TEXT,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE indicator_mention_evidences (
+ indicator_mention_id UUID NOT NULL REFERENCES indicator_mentions(id) ON DELETE RESTRICT,
+ evidence_id UUID NOT NULL REFERENCES evidences(id) ON DELETE RESTRICT,
+ PRIMARY KEY (indicator_mention_id, evidence_id)
+);
 CREATE TABLE indicators (
  id UUID PRIMARY KEY DEFAULT gen_random_uuid(), canonical_name VARCHAR(200) NOT NULL UNIQUE,
  category VARCHAR(80), default_unit VARCHAR(50), description TEXT
@@ -141,8 +165,25 @@ CREATE TABLE indicator_observations (
  UNIQUE (indicator_id,source_name,region,observation_date)
 );
 CREATE INDEX ix_indicator_obs_date ON indicator_observations(indicator_id,observation_date DESC);
+CREATE TABLE view_series (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ institution_id UUID NOT NULL REFERENCES institutions(id) ON DELETE RESTRICT,
+ view_key CHAR(64) NOT NULL,
+ topic VARCHAR(120) NOT NULL,
+ region VARCHAR(80),
+ asset_class VARCHAR(80),
+ asset_subclass VARCHAR(100),
+ instrument_or_market VARCHAR(200),
+ epistemic_type VARCHAR(40) NOT NULL,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+ UNIQUE (institution_id, view_key)
+);
+CREATE INDEX ix_view_series_dimensions ON view_series(topic, region, asset_class, asset_subclass);
+
 CREATE TABLE view_snapshots (
- id UUID PRIMARY KEY DEFAULT gen_random_uuid(), investment_view_id UUID NOT NULL REFERENCES investment_views(id) ON DELETE RESTRICT,
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+ series_id UUID NOT NULL REFERENCES view_series(id) ON DELETE RESTRICT,
+ investment_view_id UUID NOT NULL REFERENCES investment_views(id) ON DELETE RESTRICT,
  snapshot_at TIMESTAMPTZ NOT NULL DEFAULT now(), source_published_at TIMESTAMPTZ,
  direction VARCHAR(20) NOT NULL, conviction VARCHAR(20) NOT NULL, horizon VARCHAR(20) NOT NULL,
  normalized_statement TEXT NOT NULL, evidence_ids UUID[] NOT NULL DEFAULT '{}', snapshot_hash CHAR(64) NOT NULL,
