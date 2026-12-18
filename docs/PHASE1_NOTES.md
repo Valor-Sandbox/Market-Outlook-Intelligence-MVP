@@ -127,21 +127,35 @@ credentials, no shared secret and no plaintext storage, and it is never used in 
 checks are written against roles (`require_roles`) and do not depend on how a user authenticates, so
 replacing the mechanism later does not change them.
 
-## Live validation of the real XP feed (requested in the Phase 1 review) — PENDING
-Status: **not passed yet.** The cloud development environment cannot reach `www.youtube.com`.
+## Live validation of the real XP feed (requested in the Phase 1 review) — PASSED 2026-12-18
+**Passed on 2026-12-18T18:16Z**, real external call, no mocks, after the product owner approved
+allowing `www.youtube.com` in the cloud environment's network settings (18:16Z). Command (from
+`services/api`, local dev database `moi_live` created empty and migrated 0001→0002):
+`python -m app.tools.live_feed_check --persist --output live_feed_report.json`, exit code 0.
+Full sanitised report: [docs/evidence/phase1_live_xp_feed_2026-12-18.json](evidence/phase1_live_xp_feed_2026-12-18.json).
+- HTTP: `GET https://www.youtube.com/feeds/videos.xml?channel_id=UCf15n72n6pV0RK6-GOi1s1Q` → **200**
+  at 18:16:12Z. **15 entries**, published 2026-12-08T11:54Z to 2026-12-18T11:51Z, all with channel id
+  `UCf15n72n6pV0RK6-GOi1s1Q`.
+- Reference video **`cl-REGQonsU` found**: "Comitê de Alocação Global | Dezembro 2026", published
+  2026-12-09T15:23:37Z. Classifier `gaac-rules-1.2` → **relevant**, reason "Strong GAAC signal
+  (comite_de_alocacao_global) in description and title"; signals: strong + committee wording +
+  global-allocation context in both title and description. The other 14 entries (Morning Call, Expert
+  Drops, Econocast, etc.) → irrelevant; none uncertain.
+- Persisted in the local dev database: record `cl-REGQonsU`, `relevant`, `captured`,
+  `content_type=committee_transcript`, canonical URL `https://www.youtube.com/watch?v=cl-REGQonsU`,
+  `original_metadata.title` = the feed title.
+- Sync 1: discovered 15, new 15 (relevant 1, irrelevant 14), updated 0, skipped 0, failed 0, success.
+  Sync 2 (real call again): discovered 15, new 0, updated 0, skipped 15, failed 0, success.
+  `content_items`: 15 rows, 15 distinct video ids, 15 distinct canonical URLs (no duplicates);
+  `last_seen_at` advanced on sync 2 while `created_at` stayed.
+- Only public metadata was read. No video, audio, captions or transcripts were downloaded; no
+  credentials, cookies or API key were used; cost zero. The report contains no headers or cookies.
 
-Attempt from the cloud environment on 2026-12-18T17:55Z, using the implemented connector
-(`python -m app.tools.live_feed_check --persist`, no mocks):
-- result: `FAILED - feed not reachable`, connector error `transient_connector_error`, exit code 2;
-- no HTTP response was received (`http: []`);
-- diagnosis stage `proxy/firewall`: the environment's egress proxy refused the CONNECT to
-  `www.youtube.com:443` with `403 Forbidden` ("no rule or network setting allows this host");
-- DNS: the container has no direct name resolution (`gaierror`); all egress goes through that proxy,
-  so DNS and TLS were never reached. Timeout was not involved.
+Earlier attempt, before the network change (2026-12-18T17:55Z): failed at the environment's egress
+proxy (CONNECT to `www.youtube.com:443` refused with 403; no HTTP response; DNS/TLS never reached);
+reported as failed, not replaced by fixtures.
 
-No workaround was attempted, nothing was mocked in its place, and nothing was persisted. The check
-has to run where `www.youtube.com` is reachable, e.g. the product owner's machine:
-
+To repeat the check elsewhere (e.g. the product owner's machine):
 ```bash
 cd services/api
 # requires uv (https://docs.astral.sh/uv/) or the Docker stack below
@@ -170,12 +184,11 @@ CI never runs it against YouTube; `tests/test_live_feed_check.py` covers it with
   - there is **no automatic backfill** of older videos;
   - manual registration of a video by URL is only a **future proposal** (investigation doc) and is
     **not implemented**; it needs product-owner approval first.
-- Evidence scope: the fictional fixture runs prove the pipeline logic, not a real sync. No sync of the
-  real channel has been executed end to end (see next item).
-- The cloud dev environment cannot reach youtube.com, so a live sync was **not** executed end-to-end
-  from here. In the Docker stack, a sync of the real channel is recorded as `failed` /
-  `transient_connector_error` and retried, as designed. The full pipeline was verified end-to-end with
-  the fictional fixture feed served locally. The real feed's structure and content were inspected in
-  the product owner's browser (investigation doc).
+- Evidence scope: the fictional fixture runs prove pipeline logic only. The real-channel evidence is
+  the live validation above (one fetch + two syncs on 2026-12-18 into a local dev database, through
+  the CLI tool). The Docker stack's API/worker path has not been run against the real feed; it uses
+  the same connector and `run_sync` code.
+- The live result reflects the feed on 2026-12-18 only. A GAAC video whose title does not carry a
+  strong signal would be classified differently; future months must still be watched in triage.
 - `updated_at` is maintained by the ORM; raw SQL updates do not bump it.
 - There is no UI yet (Phase 5). Everything is available through the API and OpenAPI docs.

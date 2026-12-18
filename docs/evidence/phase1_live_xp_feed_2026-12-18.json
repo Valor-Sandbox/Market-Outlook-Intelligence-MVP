@@ -1,0 +1,224 @@
+{
+  "started_at_utc": "2026-12-18T18:16:12+00:00",
+  "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCf15n72n6pV0RK6-GOi1s1Q",
+  "classifier_version": "gaac-rules-1.2",
+  "http": [
+    {
+      "method": "GET",
+      "url": "https://www.youtube.com/feeds/videos.xml",
+      "status": 200,
+      "at_utc": "2026-12-18T18:16:12+00:00"
+    }
+  ],
+  "entries": 15,
+  "items": [
+    {
+      "video_id": "wBLewmaUpRo",
+      "title": "🟡 18/12/2026 | ECONOMIA do Brasil e política monetária | Morning Call",
+      "published_at": "2026-12-18T11:51:42+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    },
+    {
+      "video_id": "YUerE1gxANE",
+      "title": "🟡 17/12/2026 | Estratégia QUANT: conheça o XP Short Scout | Morning Call",
+      "published_at": "2026-12-17T11:50:34+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    },
+    {
+      "video_id": "7wq8kvBUuf8",
+      "title": "🟡 16/12/2026 | ESG nos INVESTIMENTOS: tendências para 2027 | Morning Call",
+      "published_at": "2026-12-16T11:58:55+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    },
+    {
+      "video_id": "RsCFvG-aOwg",
+      "title": "Indústria de Fundos de Investimento: Perspectivas Regulatórias e Tendências em Desenvolvimento",
+      "published_at": "2026-12-15T19:40:47+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    },
+    {
+      "video_id": "ILhR3OBCaSg",
+      "title": "🟡 15/12/2026 | Nova tributação: o que muda para a renda fixa, FIIs e Fiagros? | Morning Call",
+      "published_at": "2026-12-15T11:57:49+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    },
+    {
+      "video_id": "LGuZ87Dl6Qs",
+      "title": "Dólar em alta no mundo e queda das commodities: o que pesa na depreciação do real | Econocast #143",
+      "published_at": "2026-12-14T21:00:08+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    },
+    {
+      "video_id": "aRTgYUv5Fns",
+      "title": "🟡 14/12/2026 | INVESTIMENTOS GLOBAIS em 2027: onde estão as oportunidades? | Morning Call",
+      "published_at": "2026-12-14T11:50:50+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    },
+    {
+      "video_id": "zbTDdfIY-Mc",
+      "title": "Fundos imobiliários estão baratos? Entenda o desconto histórico do IFIX | Expert Drops #91",
+      "published_at": "2026-12-12T11:00:32+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    },
+    {
+      "video_id": "m57288U9NSk",
+      "title": "🟡 11/12/2026 | ANÁLISE TÉCNICA: oportunidades em ações e tendências da Bolsa | Morning Call",
+      "published_at": "2026-12-11T11:52:41+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    },
+    {
+      "video_id": "Js-wA2xmMOM",
+      "title": "🟡 10/12/2026 | COPOM mantém SELIC em 13,75%: o que esperar para 2027? | Morning Call",
+      "published_at": "2026-12-10T11:54:58+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    },
+    {
+      "video_id": "6BjcUm7Dx_c",
+      "title": "ONDE INVESTIR em 2027: CENÁRIO MACRO e OPORTUNIDADES na BOLSA",
+      "published_at": "2026-12-09T21:19:14+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    },
+    {
+      "video_id": "cl-REGQonsU",
+      "title": "Comitê de Alocação Global | Dezembro 2026",
+      "published_at": "2026-12-09T15:23:37+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    },
+    {
+      "video_id": "Jng-wbkY7A0",
+      "title": "🟡 09/12/2026 | SUPERQUARTA e ESTRATÉGIA para investir em 2027 | Morning Call",
+      "published_at": "2026-12-09T11:54:38+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    },
+    {
+      "video_id": "_5YIpC88jDA",
+      "title": "Howard Marks: \"O maior risco para o investidor talvez não esteja no mercado\"",
+      "published_at": "2026-12-08T15:36:48+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    },
+    {
+      "video_id": "QrkEdNdvlKI",
+      "title": "🟡 08/12/2026 | INVESTIMENTOS em dezembro: como montar sua CARTEIRA | Morning Call",
+      "published_at": "2026-12-08T11:54:40+00:00",
+      "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q"
+    }
+  ],
+  "reference": {
+    "video_id": "cl-REGQonsU",
+    "title": "Comitê de Alocação Global | Dezembro 2026",
+    "published_at": "2026-12-09T15:23:37+00:00",
+    "channel_id": "UCf15n72n6pV0RK6-GOi1s1Q",
+    "found": true,
+    "classification": {
+      "status": "relevant",
+      "reason": "Strong GAAC signal (comite_de_alocacao_global) in description and title",
+      "version": "gaac-rules-1.2",
+      "signals": [
+        {
+          "name": "comite_de_alocacao_global",
+          "kind": "strong",
+          "field": "title",
+          "match": "comite de alocacao global"
+        },
+        {
+          "name": "committee_wording",
+          "kind": "complementary",
+          "field": "title",
+          "match": "comite"
+        },
+        {
+          "name": "global_allocation_context",
+          "kind": "complementary",
+          "field": "title",
+          "match": "alocacao global"
+        },
+        {
+          "name": "comite_de_alocacao_global",
+          "kind": "strong",
+          "field": "description",
+          "match": "comite de alocacao global"
+        },
+        {
+          "name": "committee_wording",
+          "kind": "complementary",
+          "field": "description",
+          "match": "comite"
+        },
+        {
+          "name": "global_allocation_context",
+          "kind": "complementary",
+          "field": "description",
+          "match": "alocacao global"
+        }
+      ]
+    }
+  },
+  "classification_summary": {
+    "wBLewmaUpRo": "irrelevant",
+    "YUerE1gxANE": "irrelevant",
+    "7wq8kvBUuf8": "irrelevant",
+    "RsCFvG-aOwg": "irrelevant",
+    "ILhR3OBCaSg": "irrelevant",
+    "LGuZ87Dl6Qs": "irrelevant",
+    "aRTgYUv5Fns": "irrelevant",
+    "zbTDdfIY-Mc": "irrelevant",
+    "m57288U9NSk": "irrelevant",
+    "Js-wA2xmMOM": "irrelevant",
+    "6BjcUm7Dx_c": "irrelevant",
+    "cl-REGQonsU": "relevant",
+    "Jng-wbkY7A0": "irrelevant",
+    "_5YIpC88jDA": "irrelevant",
+    "QrkEdNdvlKI": "irrelevant"
+  },
+  "result": "FETCHED",
+  "persistence": {
+    "source": "created in local database",
+    "source_id": "16f31b9c-7223-4baa-8dc7-5876fe1d732f",
+    "sync_runs": [
+      {
+        "run": 1,
+        "status": "success",
+        "discovered": 15,
+        "new": 15,
+        "updated": 0,
+        "skipped": 0,
+        "failed": 0,
+        "new_by_relevance": {
+          "irrelevant": 14,
+          "relevant": 1
+        },
+        "issues": []
+      },
+      {
+        "run": 2,
+        "status": "success",
+        "discovered": 15,
+        "new": 0,
+        "updated": 0,
+        "skipped": 15,
+        "failed": 0,
+        "new_by_relevance": {},
+        "issues": []
+      }
+    ],
+    "content_items_for_source": {
+      "rows": 15,
+      "distinct_video_ids": 15
+    },
+    "reference_record": {
+      "id": "74e3da78-3e1a-4eb9-be60-de82839893da",
+      "external_id": "cl-REGQonsU",
+      "canonical_url": "https://www.youtube.com/watch?v=cl-REGQonsU",
+      "title": "Comitê de Alocação Global | Dezembro 2026",
+      "published_at": "2026-12-09T15:23:37+00:00",
+      "relevance_status": "relevant",
+      "relevance_reason": "Strong GAAC signal (comite_de_alocacao_global) in description and title",
+      "classifier_version": "gaac-rules-1.2",
+      "ingestion_status": "captured",
+      "content_type": "committee_transcript",
+      "first_seen": "2026-12-18T18:16:13.380378+00:00",
+      "last_seen_at": "2026-12-18T18:16:13.430593+00:00"
+    }
+  },
+  "finished_at_utc": "2026-12-18T18:16:13+00:00"
+}
