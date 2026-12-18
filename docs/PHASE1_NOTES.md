@@ -58,7 +58,7 @@ These rules implement GAAC_PIPELINE §3. Text is compared case- and accent-insen
 
 Any rule change must bump `CLASSIFIER_VERSION`.
 
-## Access control (needs explicit approval — security decision)
+## Access control (approved by the product owner on 2026-12-18 until Phase 4)
 Phase 1 needs "Administrator-only source create/edit/activate/deactivate". This PR therefore includes
 a **minimal bearer-token mechanism**, used until the Phase 4 identity decision (D4):
 - Tokens are random (256-bit) and shown once by the CLI (`python -m app.cli create-user | issue-token |
@@ -72,7 +72,7 @@ a **minimal bearer-token mechanism**, used until the Phase 4 identity decision (
 
 The reviewer asked for no insecure temporary authentication. This mechanism has no default
 credentials, no shared secret and no plaintext storage, and it is never used in CI with real secrets.
-**Please approve keeping it until Phase 4, or say which alternative you prefer.** All authorisation
+**Decision:** on 2026-12-18 the product owner approved keeping this mechanism until Phase 4. All authorisation
 checks are written against roles (`require_roles`) and do not depend on how a user authenticates, so
 replacing the mechanism later does not change them.
 

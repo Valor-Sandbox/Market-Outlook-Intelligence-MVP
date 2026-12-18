@@ -40,7 +40,7 @@ Details: [PHASE1_NOTES.md](PHASE1_NOTES.md), [channel investigation](sources/XP_
 - [x] Docker stack verified end-to-end with a locally served FICTIONAL feed: 4 discovered → 3 new (1 relevant, 1 uncertain, 1 irrelevant), 1 skipped; re-run → 0 new; triage list shows the uncertain item.
 - [ ] Live sync of the real channel — not possible from the cloud dev environment (youtube.com blocked); recorded there as a retryable `failed` sync. Real feed structure/content inspected in the product owner's browser instead.
 - [ ] Product-owner confirmation of channel ID `UCf15n72n6pV0RK6-GOi1s1Q` (D1).
-- [ ] Product-owner approval of the minimal bearer-token access control until Phase 4 (security decision).
+- [x] Product owner approved the minimal bearer-token access control until Phase 4 (2026-12-18).
 
 ## Not started
 - [ ] Phase 2 — transcripts and evidence.
@@ -63,4 +63,4 @@ Details: [PHASE1_NOTES.md](PHASE1_NOTES.md), [channel investigation](sources/XP_
 - [ ] Deployment, backups, monitoring and security review.
 
 ## Current next action
-Independent re-review of PR #1 and of the Phase 1 PR; product owner confirms D1 and the interim access-control mechanism.
+Independent re-review of PR #1 and of the Phase 1 PR; product owner confirms D1 (channel ID).
